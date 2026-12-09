@@ -54,7 +54,7 @@ repositories {
     maven { url "https://cursemaven.com" }
 }
 
-version = "3.0.7-createfly+mc.${releaseMinecraftLabel}-v1.18"
+version = "3.0.7-createfly+mc.${releaseMinecraftLabel}-v1.20"
 group = project.maven_group
 
 base {
@@ -187,6 +187,30 @@ def prepareWorkingJar = tasks.register("prepareWorkingJar") {
                                         && instruction.owner == "net/minecraft/tags/ItemTags"
                                         && instruction.name == "DOORS") {
                                         instruction.name = "WOODEN_DOORS"
+                                    }
+                                }
+                            }
+                            def writer = new org.objectweb.asm.ClassWriter(0)
+                            node.accept(writer)
+                            bytes = writer.toByteArray()
+                        }
+                        // Wrench returns in the binary overlay still use the pre-26.3
+                        // inventory API. Preserve the operand stack and route every caller
+                        // through the version-specific helper used by source patches.
+                        if (targetVersion == "26.3" && entry.name.endsWith(".class")) {
+                            def node = new org.objectweb.asm.tree.ClassNode()
+                            new org.objectweb.asm.ClassReader(bytes).accept(node, 0)
+                            node.methods.each { method ->
+                                method.instructions.each { instruction ->
+                                    if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode
+                                            && instruction.owner == "net/minecraft/world/entity/player/Inventory"
+                                            && instruction.name == "placeItemBackInInventory"
+                                            && instruction.desc == "(Lnet/minecraft/world/item/ItemStack;)V") {
+                                        instruction.setOpcode(org.objectweb.asm.Opcodes.INVOKESTATIC)
+                                        instruction.owner = "com/copycatsplus/copycats/utility/CopycatInventoryCompat"
+                                        instruction.name = "returnItem"
+                                        instruction.desc = "(Lnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/item/ItemStack;)V"
+                                        instruction.itf = false
                                     }
                                 }
                             }
@@ -337,6 +361,38 @@ processResources {
     // in the processed resources so every translated block has a translated inventory
     // item as well. Missing source translations still fall back to en_us normally.
     doLast {
+        if (targetVersion == "26.3") {
+            // 26.3 silently ignores the old conditions/functions arrays. Translate
+            // only the processed output so earlier targets retain their native format.
+            def convertLoot
+            convertLoot = { value ->
+                if (value instanceof List) return value.collect { convertLoot(it) }
+                if (!(value instanceof Map)) return value
+                def result = [:]
+                value.each { key, child ->
+                    if (key == "conditions") {
+                        def terms = child.collect { convertLoot(it) }
+                        if (terms.size() == 1) result.condition = terms[0]
+                        else if (!terms.empty) result.condition = [type: "minecraft:all_of", terms: terms]
+                    } else if (key == "functions") {
+                        result.modifier = child.collect { convertLoot(it) }
+                    } else if ((key == "condition" || key == "function") && child instanceof String) {
+                        result.type = child == "minecraft:block_state_property" ? "minecraft:match_block" : child
+                    } else if (value.condition == "minecraft:block_state_property" && key == "block") {
+                        result.blocks = child
+                    } else if (value.condition == "minecraft:block_state_property" && key == "properties") {
+                        result.state = child
+                    } else {
+                        result[key] = convertLoot(child)
+                    }
+                }
+                return result
+            }
+            fileTree(destinationDir).matching { include "data/copycats/loot_table/**/*.json" }.each { lootFile ->
+                def loot = new groovy.json.JsonSlurper().parse(lootFile)
+                lootFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(convertLoot(loot))) + "\n", "UTF-8")
+            }
+        }
         def languageDirectory = file("$destinationDir/assets/copycats/lang")
         if (!languageDirectory.isDirectory()) {
             return
@@ -415,8 +471,52 @@ tasks.register("verifyNormalsCompatibility", JavaExec) {
     mainClass = "com.copycatsplus.copycats.compat.render.CreateFlyNormalsLinkageCheck"
 }
 
+tasks.register("verifyBoundaryCulling", JavaExec) {
+    group = "verification"
+    description = "Checks that terrain culling retains inset Copycat faces in all six directions."
+    dependsOn(compatibilityCheckClasses)
+    classpath = sourceSets.compatibilityCheck.runtimeClasspath
+    mainClass = "com.copycatsplus.copycats.compat.render.CopycatBoundaryCullingCheck"
+}
+
 tasks.named("check") {
     dependsOn("verifyNormalsCompatibility")
+    dependsOn("verifyBoundaryCulling")
+}
+
+tasks.register("verifyInventoryCompatibility") {
+    group = "verification"
+    description = "Rejects removed inventory return calls in the packaged Minecraft 26.3 mod."
+    dependsOn(tasks.named("jar"))
+    onlyIf { targetVersion == "26.3" }
+    doLast {
+        def invalidCalls = []
+        def archive = new java.util.zip.ZipFile(tasks.named("jar").get().archiveFile.get().asFile)
+        try {
+            archive.entries().each { entry ->
+                if (!entry.name.endsWith(".class")) return
+                def node = new org.objectweb.asm.tree.ClassNode()
+                new org.objectweb.asm.ClassReader(archive.getInputStream(entry).readAllBytes()).accept(node, 0)
+                node.methods.each { method ->
+                    method.instructions.each { instruction ->
+                        if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode
+                                && instruction.owner == "net/minecraft/world/entity/player/Inventory"
+                                && instruction.name == "placeItemBackInInventory"
+                                && instruction.desc == "(Lnet/minecraft/world/item/ItemStack;)V") {
+                            invalidCalls.add("${node.name}.${method.name}")
+                        }
+                    }
+                }
+            }
+        } finally {
+            archive.close()
+        }
+        if (!invalidCalls.empty) throw new GradleException("Removed inventory API calls: ${invalidCalls.join(', ')}")
+    }
+}
+
+tasks.named("check") {
+    dependsOn("verifyInventoryCompatibility")
 }
 
 jar {
@@ -443,7 +543,7 @@ jar {
     }
 }
 
-tasks.named("runClient") {
+tasks.matching { it.name in ["runClient", "runServer"] }.configureEach {
     doFirst {
         relocateBundledApiClasses(preparedWorkingJar.get().asFile)
         sourceSets.main.output.classesDirs.files.each { relocateBundledApiDirectory(it) }

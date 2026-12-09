@@ -179,7 +179,7 @@ TransformableBlock {
 
     default public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
         this.onWrenched(state, context);
-        return InteractionResult.SUCCESS;
+        return IWrenchable.super.onSneakWrenched(state, context);
     }
 
     default public InteractionResult onWrenched(BlockState state, UseOnContext context) {

@@ -38,25 +38,25 @@ function Build-Target([string]$Name) {
             $javaMajor = 21
             $buildDirectory = Join-Path $projectRoot "backport-1.21.10"
             $gradleArguments = @("-p", "backport-1.21.10", "clean", "build", "--console=plain")
-            $distName = "Copycats-CreateFly-1.21.10-v1.18.jar"
+            $distName = "Copycats-CreateFly-1.21.10-v1.20.jar"
         }
         "1.21.11" {
             $javaMajor = 21
             $buildDirectory = Join-Path $projectRoot "backport-1.21.11"
             $gradleArguments = @("-p", "backport-1.21.11", "clean", "build", "--console=plain")
-            $distName = "Copycats-CreateFly-1.21.11-v1.18.jar"
+            $distName = "Copycats-CreateFly-1.21.11-v1.20.jar"
         }
         "26.1+" {
             $gradleArguments += @("-Ptarget_version=26.1.2")
-            $distName = "Copycats-CreateFly-26.1+-v1.18.jar"
+            $distName = "Copycats-CreateFly-26.1+-v1.20.jar"
         }
         "26.2" {
             $gradleArguments += @("-Ptarget_version=26.2", "-Pcreate_fly_version=26.2-6.0.9-2")
-            $distName = "Copycats-CreateFly-26.2-v1.18.jar"
+            $distName = "Copycats-CreateFly-26.2-v1.20.jar"
         }
         "26.3" {
             $gradleArguments += @("-Ptarget_version=26.3", "-Pfabric_loader_version=0.20.1", "-Pcreate_fly_version=26.3-6.0.9-2")
-            $distName = "Copycats-CreateFly-26.3-v1.18.jar"
+            $distName = "Copycats-CreateFly-26.3-v1.20.jar"
         }
         default { throw "Unknown build target: $Name" }
     }

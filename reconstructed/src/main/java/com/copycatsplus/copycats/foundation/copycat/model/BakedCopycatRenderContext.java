@@ -104,11 +104,33 @@ extends CopycatRenderContext.Base<List<BakedCopycatRenderContext.SourceQuad>, Qu
     }
 
     private void add(BakedQuad quad, @Nullable Direction cullFace) {
+        // Piece-local auto-culling can mark inset faces as facing a neighbor.
+        // Terrain culling is valid only on the boundary of the whole block.
+        if (cullFace != null && !touchesBlockBoundary(quad, cullFace)) {
+            cullFace = null;
+        }
         if (cullFace == null) {
             ((QuadCollection.Builder)this.destination()).addUnculledFace(quad);
         } else {
             ((QuadCollection.Builder)this.destination()).addCulledFace(cullFace, quad);
         }
+    }
+
+    private static boolean touchesBlockBoundary(BakedQuad quad, Direction face) {
+        float boundary = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0;
+        return onPlane(quad.position0(), face.getAxis(), boundary)
+                && onPlane(quad.position1(), face.getAxis(), boundary)
+                && onPlane(quad.position2(), face.getAxis(), boundary)
+                && onPlane(quad.position3(), face.getAxis(), boundary);
+    }
+
+    private static boolean onPlane(Vector3fc position, Direction.Axis axis, float boundary) {
+        float coordinate = switch (axis) {
+            case X -> position.x();
+            case Y -> position.y();
+            case Z -> position.z();
+        };
+        return Math.abs(coordinate - boundary) <= 0.00001f;
     }
 
     private static MutableQuad mutable(BakedQuad quad, @Nullable Direction cullFace) {

@@ -2,6 +2,7 @@ package com.copycatsplus.copycats.fabric;
 
 import com.copycatsplus.copycats.CCBlocks;
 import com.copycatsplus.copycats.Copycats;
+import com.copycatsplus.copycats.compat.CopycatLoadedLightRefresh;
 import com.copycatsplus.copycats.dev.CopycatsDevGalleryCommand;
 import com.copycatsplus.copycats.config.FeatureCategory;
 import com.copycatsplus.copycats.config.FeatureToggle;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.ItemLike;
 public class CopycatsImpl implements ModInitializer {
     public void onInitialize() {
         Copycats.init();
+        CopycatLoadedLightRefresh.register();
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
             CopycatsDevGalleryCommand.register();
         }

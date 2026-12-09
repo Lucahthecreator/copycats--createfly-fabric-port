@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.16.3'
 }
 
-version = '3.0.7-createfly+mc.1.21.11-v1.18'
+version = '3.0.7-createfly+mc.1.21.11-v1.20'
 group = 'com.copycatsplus'
 
 base {
@@ -202,4 +202,23 @@ tasks.register('verifyBundledApiIsolation') {
 
 tasks.named('check') {
     dependsOn(tasks.named('verifyBundledApiIsolation'))
+}
+
+sourceSets {
+    compatibilityCheck {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('verifyBoundaryCulling', JavaExec) {
+    group = 'verification'
+    description = 'Checks boundary and inset face culling in all six directions.'
+    dependsOn(compatibilityCheckClasses)
+    classpath = sourceSets.compatibilityCheck.runtimeClasspath
+    mainClass = 'com.copycatsplus.copycats.compat.render.CopycatBoundaryCullingCheck'
+}
+
+tasks.named('check') {
+    dependsOn('verifyBoundaryCulling')
 }

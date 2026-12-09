@@ -5,6 +5,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.20 - 2026-12-08
+
+### Fixed
+
+- Kept inset Copycat Byte faces visible beside solid blocks across all supported versions. Neighbor culling now applies only to faces on the boundary of the whole block space.
+
+## v1.19 - 2026-11-24
+
+### Fixed
+
+- Ported the copied-light reload fix to both Minecraft 1.21 backports and restored sneak-wrench pickup of the final multipart Copycat piece after its material is removed.
+
+- Fixed copied light sources losing illumination after chunk reloads. Lighting now reads already-loaded wrapped chunks and refreshes copied emitters after activation, without loading chunks from the light thread.
+
+- Updated Minecraft 26.3 loot tables so stacked half layers and other multipart Copycats drop the number of pieces actually present instead of duplicating items (#18).
+
+- Fixed a Minecraft 26.3 crash when wrenching stacked half layers and other Copycat parts in survival, with or without copied materials. Item returns now use the current inventory API on clients and servers (#17).
+
+- Preserved copied materials when loading 26.2 worlds in Minecraft 26.3.
+- Restored the full placed shapes of Copycat Boxes and Catwalks on Minecraft 26.3.
+- Fixed glass behind translucent Copycat sliding doors, folding doors, and animated kinetic parts disappearing with regular transparency on Minecraft 26.3.
+- Restricted each build to its intended Minecraft versions, preventing incompatible jars from loading on other releases.
+- Restored compilation across Minecraft 26.1.2, 26.2, and 26.3 by selecting the matching inventory-return and pose-stack APIs for each target.
+
+### Added
+
+- Added an initial Fabric 26.3 build target for the released Create Fly 26.3-6.0.9-2. Gameplay fixes have been checked in the development client; broader compatibility testing continues.
+
+### Changed
+
+- Removed a machine-specific local artifact path from the compatibility guide.
+
+### Fixed
+
+- Load the 1.21.10 backport with either Create Fly 6.0.8-6 or 6.0.9-2, including compatibility for the moved block-entity behaviour class and changed material helper signature.
+- Smoke-tested the current Create Fly builds for 1.21.11, 26.1.2, and both 26.2 variants; the 26.x normals compatibility check passes with the newer and older APIs.
+
+### Added
+
+- Added an experimental Minecraft 1.21.10 Fabric backport for beta testing.
+- Added a development smoke-test setup for Steam 'n' Rails Fly 0.1.5j on Minecraft 1.21.10.
+
+### Fixed
+
+- Updated the 1.21.10 backport to Create Fly 6.0.9-2 and Fabric API 0.138.4+1.21.10, the required versions for Steam 'n' Rails Fly 0.1.5j.
+- Verified Copycats, Create Fly, Fabric API, and Steam 'n' Rails load together and reach a singleplayer world in the development client; gameplay interactions remain to be tested.
+- Render transparent grass pixels correctly on animated copycat cogwheel shafts and gears in the 1.21.10 backport.
+- Avoid constructing Create block entities during early Copycats registration, preventing a startup crash in the 1.21.10 dev client.
+- Fixed ColorLight preventing connected textures on Copycats+ blocks.
+- Relocated the 1.21.11 backport's bundled Create/Registrate compatibility classes to prevent Steam 'n' Rails and other add-ons from loading Copycats' reduced compatibility stubs; see startup issues [#10](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/10) and [#11](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/11).
+
 ## v1.18 - 2026-10-27
 
 ### Changed
@@ -33,43 +84,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Development
 
 - Added separate development clients for Create Fly 26.2 builds 1 and 2, with launchers at the project root.
-
-## Unreleased
-
-### Fixed
-
-- Preserved copied materials when loading 26.2 worlds in Minecraft 26.3.
-- Restored the full placed shapes of Copycat Boxes and Catwalks on Minecraft 26.3.
-- Fixed glass behind translucent Copycat sliding doors, folding doors, and animated kinetic parts disappearing with regular transparency on Minecraft 26.3.
-- Restricted each build to its intended Minecraft versions, preventing incompatible jars from loading on other releases.
-- Restored compilation across Minecraft 26.1.2, 26.2, and 26.3 by selecting the matching inventory-return and pose-stack APIs for each target.
-
-### Added
-
-- Added an initial Fabric 26.3 build target for the released Create Fly 26.3-6.0.9-2. It compiles, but needs in-game verification before support is marked complete.
-
-### Changed
-
-- Removed a machine-specific local artifact path from the compatibility guide.
-
-### Fixed
-
-- Load the 1.21.10 backport with either Create Fly 6.0.8-6 or 6.0.9-2, including compatibility for the moved block-entity behaviour class and changed material helper signature.
-- Smoke-tested the current Create Fly builds for 1.21.11, 26.1.2, and both 26.2 variants; the 26.x normals compatibility check passes with the newer and older APIs.
-
-### Added
-
-- Added an experimental Minecraft 1.21.10 Fabric backport for beta testing.
-- Added a development smoke-test setup for Steam 'n' Rails Fly 0.1.5j on Minecraft 1.21.10.
-
-### Fixed
-
-- Updated the 1.21.10 backport to Create Fly 6.0.9-2 and Fabric API 0.138.4+1.21.10, the required versions for Steam 'n' Rails Fly 0.1.5j.
-- Verified Copycats, Create Fly, Fabric API, and Steam 'n' Rails load together and reach a singleplayer world in the development client; gameplay interactions remain to be tested.
-- Render transparent grass pixels correctly on animated copycat cogwheel shafts and gears in the 1.21.10 backport.
-- Avoid constructing Create block entities during early Copycats registration, preventing a startup crash in the 1.21.10 dev client.
-- Fixed ColorLight preventing connected textures on Copycats+ blocks.
-- Relocated the 1.21.11 backport's bundled Create/Registrate compatibility classes to prevent Steam 'n' Rails and other add-ons from loading Copycats' reduced compatibility stubs; see startup issues [#10](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/10) and [#11](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/11).
 
 ## 3.0.7 - 2026-08-10
 

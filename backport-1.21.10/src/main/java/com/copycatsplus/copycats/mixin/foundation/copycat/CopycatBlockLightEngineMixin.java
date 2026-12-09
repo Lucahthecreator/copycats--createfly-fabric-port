@@ -8,6 +8,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.BlockLightEngine;
@@ -52,6 +53,11 @@ public abstract class CopycatBlockLightEngineMixin {
     // that are already loaded.
     private static BlockEntity copycats$getLoadedBlockEntity(LightChunkGetter chunkSource, BlockPos pos) {
         LightChunk chunk = chunkSource.getChunkForLighting(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        // Lighting may retain a generation-status wrapper around a loaded chunk.
+        // Unwrapping it does not load chunks or wait for the server thread.
+        if (chunk instanceof ImposterProtoChunk wrapped) {
+            chunk = wrapped.getWrapped();
+        }
         return chunk instanceof LevelChunk levelChunk ? levelChunk.getBlockEntities().get(pos) : null;
     }
 }
