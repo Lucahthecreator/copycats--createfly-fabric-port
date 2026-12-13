@@ -13,15 +13,14 @@
 package com.copycatsplus.copycats.foundation.copycat.multistate;
 
 import com.zurrtum.create.AllBlocks;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,7 +31,7 @@ public class MaterialItemStorage {
     private Map<String, MaterialItem> storage;
 
     private MaterialItemStorage(Set<String> properties) {
-        this.storage = new HashMap<String, MaterialItem>(properties.size());
+        this.storage = new ConcurrentHashMap<String, MaterialItem>(properties.size());
         for (String property : properties) {
             this.storage.put(property, new MaterialItem(AllBlocks.COPYCAT_BASE.defaultBlockState(), ItemStack.EMPTY));
         }
@@ -46,9 +45,8 @@ public class MaterialItemStorage {
         this.storage.put(property, materialItem);
     }
 
-    @Nullable
     public MaterialItem getMaterialItem(String property) {
-        return this.storage.get(property);
+        return this.storage.computeIfAbsent(property, key -> new MaterialItem(AllBlocks.COPYCAT_BASE.defaultBlockState(), ItemStack.EMPTY));
     }
 
     public Set<String> getAllProperties() {
@@ -72,11 +70,11 @@ public class MaterialItemStorage {
     }
 
     public boolean hasCustomMaterial(String property) {
-        return this.storage.get(property).hasCustomMaterial();
+        return this.getMaterialItem(property).hasCustomMaterial();
     }
 
     public void remapStorage(Function<String, String> keyMapper) {
-        HashMap<String, MaterialItem> newStorage = new HashMap<String, MaterialItem>();
+        ConcurrentHashMap<String, MaterialItem> newStorage = new ConcurrentHashMap<String, MaterialItem>();
         this.storage.forEach((key, materialItem) -> newStorage.put((String)keyMapper.apply((String)key), (MaterialItem)materialItem));
         this.storage = newStorage;
     }
@@ -95,6 +93,10 @@ public class MaterialItemStorage {
             }
         });
         return anyUpdated.get();
+    }
+
+    public void clear() {
+        this.storage.clear();
     }
 
     public static class MaterialItem {

@@ -66,6 +66,7 @@ implements IMultiStateCopycatBlockEntity {
     public void invalidate() {
         super.invalidate();
         IMultiStateCopycatBlockEntity.super.invalidate();
+        this.getMaterialItemStorage().clear();
     }
 
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {

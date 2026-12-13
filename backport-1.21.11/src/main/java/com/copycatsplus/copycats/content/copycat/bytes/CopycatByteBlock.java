@@ -173,7 +173,7 @@ implements SpecialBlockItemRequirement {
 
     @Override
     public int getColorIndex(String property) {
-        Byte bite = byteMap.get(property);
+        Byte bite = byteMap.getOrDefault(property, Byte.ZERO);
         return bite.x ^ bite.y ^ bite.z ? 1 : 0;
     }
 
@@ -184,7 +184,7 @@ implements SpecialBlockItemRequirement {
 
     @Override
     public Vec3i getVectorFromProperty(BlockState state, String property) {
-        Byte bite = byteMap.get(property);
+        Byte bite = byteMap.getOrDefault(property, Byte.ZERO);
         return new Vec3i(bite.x ? 1 : 0, bite.y ? 1 : 0, bite.z ? 1 : 0);
     }
 
@@ -404,6 +404,8 @@ implements SpecialBlockItemRequirement {
     }
 
     public record Byte(boolean x, boolean y, boolean z) {
+        public static final Byte ZERO = new Byte(false, false, false);
+
         public Byte copy() {
             return new Byte(this.x, this.y, this.z);
         }

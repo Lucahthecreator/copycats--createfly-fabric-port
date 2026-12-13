@@ -15,7 +15,11 @@
     "foundation.copycat.CopycatPreassembledPlacementMixin",
     "foundation.copycat.CopycatCogWheelMaterialMixin",
     "foundation.copycat.CopycatSlidingDoorBlockMixin",
-    "foundation.copycat.CopycatSlidingDoorBlockEntityMixin"
+    "foundation.copycat.CopycatSlidingDoorBlockEntityMixin",
+    "foundation.copycat.CopycatByteBlockMixin",
+    "foundation.copycat.CopycatBytePanelBlockMixin",
+    "foundation.copycat.MaterialItemStorageMixin",
+    "foundation.copycat.MultiStateCopycatBlockEntityMixin"
   ],
   "client": [
     "foundation.copycat.ConnectedTextureBehaviourMixin",
