@@ -35,6 +35,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - minecraft: "26.1.2"
@@ -63,7 +64,22 @@ jobs:
       - name: Make wrapper executable
         run: chmod +x gradlew
       - name: Build and verify the real Create Fly normal API
-        run: ./gradlew build -Ptarget_version=${{ matrix.minecraft }} -Pcreate_fly_version=${{ matrix.create }} --console=plain
+        shell: bash
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/compatibility.log"
+          for delay in 0 30 90; do
+            if (( delay )); then
+              echo "::warning::Dependency download rate-limited. Retrying in ${delay}s."
+              sleep "$delay"
+            fi
+            if ./gradlew build -Ptarget_version=${{ matrix.minecraft }} -Pcreate_fly_version=${{ matrix.create }} --console=plain 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            # Fail immediately on compilation, verification and other non-429 errors.
+            grep -qF 'Received status code 429 from server' "$log" || exit 1
+          done
+          exit 1
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
