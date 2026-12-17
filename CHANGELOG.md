@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.21 - 2026-12-16
+
+### Fixed
+
+- Prevented a lighting worker crash during rapid block changes by keeping copied light levels separate from the chunk's live block entities (#21).
+- Fixed a Minecraft 26.3 crash when disassembling a train or contraption carrying a Copycat Half Panel (#22).
+
 ## v1.20 - 2026-12-08
 
 ### Fixed

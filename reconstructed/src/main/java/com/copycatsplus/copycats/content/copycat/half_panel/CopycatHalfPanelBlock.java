@@ -94,7 +94,7 @@ implements IStateType {
 
     public CopycatHalfPanelBlock(BlockBehaviour.Properties pProperties) {
         super(pProperties);
-        this.registerDefaultState((BlockState)((BlockState)this.defaultBlockState().setValue(FACING, (Comparable)Direction.NORTH)).setValue(OFFSET, (Comparable)Direction.NORTH));
+        this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(OFFSET, Direction.NORTH));
     }
 
     @Override
@@ -134,7 +134,7 @@ implements IStateType {
             }
         };
         Direction offset = Math.abs(offset1 - 0.5) > Math.abs(offset2 - 0.5) ? Direction.fromAxisAndDirection((Direction.Axis)Direction.Axis.X, (Direction.AxisDirection)(offset1 > 0.5 ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE)) : Direction.fromAxisAndDirection((Direction.Axis)Direction.Axis.Z, (Direction.AxisDirection)(offset2 > 0.5 ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE));
-        return (BlockState)((BlockState)stateForPlacement.setValue(FACING, (Comparable)facing)).setValue(OFFSET, (Comparable)offset);
+        return stateForPlacement.setValue(FACING, facing).setValue(OFFSET, offset);
     }
 
     @Override
@@ -151,7 +151,6 @@ implements IStateType {
         return true;
     }
 
-    @Override
     public boolean hidesNeighborFace(BlockGetter level, BlockPos pos, BlockState state, BlockState neighborState, Direction dir) {
         return ICopycatBlock.hidesNeighborFace(level, pos, state, neighborState, dir);
     }
@@ -160,13 +159,13 @@ implements IStateType {
     public BlockState transform(BlockState state, StructureTransform transform) {
         Direction facing = (Direction)state.getValue(FACING);
         Direction offset = (Direction)state.getValue(OFFSET);
-        BlockPos offsetNormal = transform.applyWithoutOffset(new BlockPos(CopycatHalfPanelBlock.getOffsetFacing(facing, offset).getUnitVec3i()));
+        Vec3i offsetNormal = transform.applyWithoutOffset(BlockPos.ZERO.relative(getOffsetFacing(facing, offset)));
         Direction newFacing = BlockUtils.transformFacing(transform, facing);
         Vec3i facingNormal = newFacing.getUnitVec3i();
         if (offsetNormal.getY() != 0) {
             offsetNormal = offsetNormal.getX() == 0 && facingNormal.getX() != 0 ? new Vec3i(offsetNormal.getY(), offsetNormal.getX(), offsetNormal.getZ()) : new Vec3i(offsetNormal.getX(), offsetNormal.getZ(), offsetNormal.getY());
         }
-        return (BlockState)((BlockState)state.setValue(FACING, (Comparable)newFacing)).setValue(OFFSET, (Comparable)Objects.requireNonNull(Direction.getApproximateNearest((float)offsetNormal.getX(), (float)offsetNormal.getY(), (float)offsetNormal.getZ())));
+        return state.setValue(FACING, newFacing).setValue(OFFSET, Direction.getNearest(offsetNormal, offset));
     }
 
     public static Direction getOffsetFacing(Direction facing, Direction offset) {
@@ -206,7 +205,7 @@ implements IStateType {
         }
 
         public PlacementOffset getOffset(Player player, Level world, BlockState state, BlockPos pos, BlockHitResult ray) {
-            List directions = IPlacementHelper.orderedByDistance((BlockPos)pos, (Vec3)ray.getLocation(), dir -> dir.getAxis() == this.axisFunction.apply(state));
+            List<Direction> directions = IPlacementHelper.orderedByDistance((BlockPos)pos, (Vec3)ray.getLocation(), dir -> dir.getAxis() == this.axisFunction.apply(state));
             for (Direction dir2 : directions) {
                 BlockPos newPos;
                 BlockState newState;
@@ -217,7 +216,7 @@ implements IStateType {
                     range += 4;
                 }
                 if ((poles = this.attachedPoles(world, pos, dir2)) >= range || !(newState = world.getBlockState(newPos = pos.relative(dir2, poles + 1))).canBeReplaced()) continue;
-                return PlacementOffset.success((Vec3i)newPos, bState -> (BlockState)((BlockState)bState.setValue(this.property, (Comparable)((Direction)state.getValue(this.property)))).setValue(OFFSET, (Comparable)((Direction)state.getValue(OFFSET))));
+                return PlacementOffset.success(newPos, bState -> bState.setValue(this.property, state.getValue(this.property)).setValue(OFFSET, state.getValue(OFFSET)));
             }
             return PlacementOffset.fail();
         }

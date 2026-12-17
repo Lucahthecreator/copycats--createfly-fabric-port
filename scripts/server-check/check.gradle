@@ -1,0 +1,47 @@
+// Run from the repository root with JDK 25. Supply a previously accepted server EULA file.
+// ./gradlew -I scripts/server-check/check.gradle clean runServer -Ptarget_version=26.3 -Pfabric_loader_version=0.20.1 -PtestEula=/path/to/eula.txt
+// For a backport use JDK 21 and -p backport-1.21.10 in place of the two version properties.
+allprojects { p ->
+    def root = p.file('scripts/server-check').isDirectory() ? p.projectDir : p.projectDir.parentFile
+    def checkSource = new File(root, 'scripts/server-check/CopycatServerCheck.java')
+    def eula = root.toPath().resolve(p.findProperty('testEula') ?: '').toFile()
+    if (!eula.isFile() || !eula.readLines().any { it.trim() == 'eula=true' }) {
+        throw new GradleException('Pass an accepted Minecraft server eula.txt with -PtestEula=...')
+    }
+
+    // Keep both the extra entrypoint and its disposable world out of the normal build.
+    def version = p.findProperty('target_version') ?: 'backport'
+    if (!(version ==~ /[a-zA-Z0-9][a-zA-Z0-9.]+/)) throw new GradleException('Invalid test version')
+    def output = p.file("build/server-check/$version")
+    p.layout.buildDirectory.set(new File(output, 'classes-build'))
+    afterEvaluate {
+        def server = new File(output, 'server')
+        def passed = new File(server, 'passed')
+        p.tasks.compileJava.source(checkSource)
+        p.tasks.processResources.doLast {
+            def meta = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(meta)
+            mod.entrypoints.main.add('check.CopycatServerCheck')
+            meta.text = groovy.json.JsonOutput.toJson(mod)
+        }
+        p.loom.runs.server.runDir(p.relativePath(server))
+        p.tasks.runServer {
+            args('nogui')
+            systemProperty('copycats.serverCheck', server.canonicalPath)
+            doFirst {
+                server.mkdirs()
+                java.nio.file.Files.deleteIfExists(passed.toPath())
+                new File(server, 'eula.txt').bytes = eula.bytes
+                new File(server, 'server.properties').text = '''server-ip=127.0.0.1
+server-port=0
+generate-structures=false
+view-distance=3
+simulation-distance=3
+'''
+            }
+            doLast {
+                if (!passed.isFile()) throw new GradleException('Server check failed. See the server log.')
+            }
+        }
+    }
+}

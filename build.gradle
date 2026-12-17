@@ -54,7 +54,7 @@ repositories {
     maven { url "https://cursemaven.com" }
 }
 
-version = "3.0.7-createfly+mc.${releaseMinecraftLabel}-v1.20"
+version = "3.0.7-createfly+mc.${releaseMinecraftLabel}-v1.21"
 group = project.maven_group
 
 base {
@@ -116,6 +116,11 @@ def prepareWorkingJar = tasks.register("prepareWorkingJar") {
                 "com/copycatsplus/copycats/content/copycat/fence/CopycatFenceBlock.class",
                 "com/copycatsplus/copycats/content/copycat/fence_gate/CopycatFenceGateBlock.class"
         ] as Set
+        if (targetVersion == "26.3") {
+            // Recompile the panel transform against the current BlockPos API.
+            def panel = "com/copycatsplus/copycats/content/copycat/half_panel/CopycatHalfPanelBlock"
+            overriddenClasses.addAll([panel + '.class', panel + '$1.class', panel + '$PlacementHelper.class'])
+        }
         output.parentFile.mkdirs()
 
         if (targetVersion != "26.2" && targetVersion != "26.3") {
@@ -445,6 +450,7 @@ compileJava.source(file("${versionCompatDir}/com/copycatsplus/copycats/utility/C
 compileJava.source(file("${versionCompatDir}/com/copycatsplus/copycats/utility/CopycatPoseStackCompat.java"))
 compileJava.source(file("${versionCompatDir}/com/copycatsplus/copycats/utility/CopycatTranslucentRendering.java"))
 if (targetVersion == "26.3") {
+    compileJava.source(file("reconstructed/src/main/java/com/copycatsplus/copycats/content/copycat/half_panel/CopycatHalfPanelBlock.java"))
     compileJava.source(file("patches/compat/26.3/com/copycatsplus/copycats/mixin/foundation/copycat/LateCopycatGeometryMixin.java"))
 }
 
@@ -458,6 +464,9 @@ tasks.named("sourcesJar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(versionCompatDir)
     from("reconstructed/src/main/java") {
+        if (targetVersion == "26.3") {
+            include "com/copycatsplus/copycats/content/copycat/half_panel/CopycatHalfPanelBlock.java"
+        }
         include "com/copycatsplus/copycats/foundation/copycat/model/BakedCopycatRenderContext.java"
         include "com/copycatsplus/copycats/foundation/copycat/model/CopycatKineticRenderBridge.java"
     }

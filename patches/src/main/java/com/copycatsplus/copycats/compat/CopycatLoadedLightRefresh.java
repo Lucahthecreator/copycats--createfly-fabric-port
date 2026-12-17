@@ -38,6 +38,7 @@ public final class CopycatLoadedLightRefresh {
                 iterator.remove();
                 for (var blockEntity : chunk.getBlockEntities().values()) {
                     if (blockEntity instanceof ICopycatBlockEntity) {
+                        ((CopycatLightSources) chunk).copycats$refreshEmission(blockEntity);
                         chunk.getLevel().getLightEngine().checkBlock(blockEntity.getBlockPos());
                     }
                 }
