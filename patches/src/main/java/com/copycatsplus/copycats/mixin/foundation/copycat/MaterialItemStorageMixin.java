@@ -31,8 +31,9 @@ public abstract class MaterialItemStorageMixin {
     }
 
     @Inject(method = "getMaterialItem", at = @At("HEAD"), cancellable = true)
-    private void copycats$neverNull(String property, CallbackInfoReturnable<MaterialItemStorage.MaterialItem> cir) {
-        cir.setReturnValue(this.storage.computeIfAbsent(property, key -> new MaterialItemStorage.MaterialItem(AllBlocks.COPYCAT_BASE.defaultBlockState(), ItemStack.EMPTY)));
+    private void copycats$safeGetMaterialItem(String property, CallbackInfoReturnable<MaterialItemStorage.MaterialItem> cir) {
+        MaterialItemStorage.MaterialItem materialItem = property == null ? null : this.storage.get(property);
+        cir.setReturnValue(materialItem != null ? materialItem : new MaterialItemStorage.MaterialItem(AllBlocks.COPYCAT_BASE.defaultBlockState(), ItemStack.EMPTY));
     }
 
     @Inject(method = "hasCustomMaterial", at = @At("HEAD"), cancellable = true)

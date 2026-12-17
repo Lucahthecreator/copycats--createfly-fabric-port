@@ -46,7 +46,8 @@ public class MaterialItemStorage {
     }
 
     public MaterialItem getMaterialItem(String property) {
-        return this.storage.computeIfAbsent(property, key -> new MaterialItem(AllBlocks.COPYCAT_BASE.defaultBlockState(), ItemStack.EMPTY));
+        MaterialItem materialItem = property == null ? null : this.storage.get(property);
+        return materialItem != null ? materialItem : new MaterialItem(AllBlocks.COPYCAT_BASE.defaultBlockState(), ItemStack.EMPTY);
     }
 
     public Set<String> getAllProperties() {
