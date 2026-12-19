@@ -1,24 +1,24 @@
 # Compatibility and build guide
 
-This file is the version-specific index for the repository. The root [README](../README.MD) contains general project, installation, and development guidance. When adding a Minecraft version, backport, loader, or Create Fly API variant, add its tested combination and build path here and update the relevant build menu or script.
+All five Copycats+ v1.22 builds are stable and fully supported on Fabric. See the [README](../README.MD#installation) for installation instructions.
 
-## Supported and testable targets
+## Supported versions
 
-| Minecraft | Loader | Status | Java | Loader/API requirements | Create Fly | Build source / notes |
-| :--- | :--- | :--- | :---: | :--- | :--- | :--- |
-| 1.21.10 | Fabric | Beta (v1.21); client startup tested with Create Fly 6.0.8-6 and 6.0.9-2 | 21 | Fabric Loader 0.19.3; Fabric API 0.138.4+1.21.10 | 1.21.10-6.0.8-6 or 1.21.10-6.0.9-2 | [`backport-1.21.10`](../backport-1.21.10/README.md) |
-| 1.21.11 | Fabric | Beta (v1.21); client startup tested with Create Fly 6.0.9-5 | 21 | Fabric Loader 0.19.2+ (development client uses 0.19.3); Fabric API 0.141.6 | 1.21.11-6.0.9-5 | [`backport-1.21.11`](../backport-1.21.11/README.md); see prior [startup issue #10](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/10) and [#11](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/11) |
-| 26.1–26.1.2 | Fabric | Supported (v1.21); client startup tested with Create Fly 6.0.9-4 | 25 | Fabric Loader 0.19.2+; Fabric API 0.152.1+26.1.2 | 6.0.9-4 tested | Root Gradle project; target 26.1.2 |
-| 26.2 | Fabric | Supported (v1.21); one jar tested with both Create Fly builds | 25 | Fabric Loader 0.19.2+; Fabric API 0.152.2+26.2 | 26.2-6.0.9-2 beta and 26.2-rc-2-6.0.9-1 | Root Gradle project; one jar accepts `>=6.0.9-1 <6.0.10` |
-| 26.3 | Fabric | Beta (v1.21) | 25 | Fabric Loader 0.20.1+ with Fabric API 0.165.2+26.3 or 0.169.4+26.3 tested | 26.3-6.0.9-2 and 26.3-6.0.9-3 | Root Gradle project, target 26.3 |
+Choose dependencies built for your Minecraft version. The table lists minimum Fabric Loader versions and tested Fabric API and Create Fly builds.
 
-Targets not listed here are not currently represented as tested builds in this checkout. Support depends on compatible Minecraft, loader, and Create Fly releases and successful build and gameplay testing. The repository may also contain experimental or unlisted modules; use their local notes when present.
+| Minecraft | Java | Fabric Loader | Fabric API | Create Fly |
+| :--- | :---: | :--- | :--- | :--- |
+| [1.21.10](../backport-1.21.10/README.md) | 21 | 0.19.2+ | 0.138.4+1.21.10 | 1.21.10-6.0.8-6 or 1.21.10-6.0.9-2 |
+| [1.21.11](../backport-1.21.11/README.md) | 21 | 0.19.2+ | 0.141.6+1.21.11 | 1.21.11-6.0.9-5 |
+| 26.1, 26.1.1, 26.1.2 | 25 | 0.19.2+ | 0.152.1+26.1.2 | 26.1.2-6.0.9-4 |
+| 26.2 | 25 | 0.19.2+ | 0.152.2+26.2 | 26.2-6.0.9-2 or 26.2-rc-2-6.0.9-1 |
+| 26.3 | 25 | 0.20.1+ | 0.165.2+26.3 or 0.169.4+26.3 | 26.3-6.0.9-2 or 26.3-6.0.9-3 |
 
-Each jar declares its intended Minecraft versions: the 26.1+ jar accepts 26.1, 26.1.1 and 26.1.2; the 1.21.10, 1.21.11, 26.2 and 26.3 jars each accept their named version only. Fabric Loader rejects other Minecraft versions.
+The `26.1+` JAR accepts 26.1, 26.1.1, and 26.1.2. Testing for this group used 26.1.2. Every other JAR accepts only its named Minecraft version.
 
 ## Create Fly version compatibility
 
-Use the Create Fly file made for the same Minecraft version as the Copycats+ target. Current Copycats metadata accepts all 6.0.9 build revisions within the listed bounds, so new builds in that API line can load without a Copycats release. The 1.21.10 target additionally accepts the older 6.0.8-6 build and has a runtime compatibility shim for the API changes between 6.0.8 and 6.0.9. The exact builds smoke-tested are listed above; a new API line such as 6.0.10 needs a compatibility check before it is included in the accepted range.
+The 26.x builds accept Create Fly versions from `6.0.9-1` up to, but excluding, `6.0.10`. The minimum is `6.0.8-6` for Minecraft 1.21.10 and `6.0.9-5` for 1.21.11. The same upper limit applies to both backports.
 
 ## Artifacts
 
@@ -28,7 +28,7 @@ Use the Create Fly file made for the same Minecraft version as the Copycats+ tar
 | 1.21.10 Fabric backport | `backport-1.21.10/build/libs/` |
 | 1.21.11 Fabric backport | `backport-1.21.11/build/libs/` |
 
-The Windows build menu copies selected Fabric JARs to `dist/`. Its displayed build names and options are authoritative for the current checkout. Development builds may not be published on CurseForge or Modrinth.
+The Windows build menu copies selected Fabric JARs to `dist/`.
 
 ## Build commands
 
@@ -47,5 +47,3 @@ Use the Java version in the target row. On Windows, use `gradlew.bat` and the ma
 ./gradlew -p backport-1.21.10 build
 
 ```
-
-## Distribution and attribution

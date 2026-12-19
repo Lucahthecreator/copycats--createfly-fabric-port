@@ -8,18 +8,18 @@ echo ================================================
 echo       Copycats+ Build and Test Menu
 echo ================================================
 echo Build a selected JAR (saved in dist):
-echo   1. Minecraft 1.21.10 beta - Java 21
-echo   2. Minecraft 1.21.11 beta - Java 21
+echo   1. Minecraft 1.21.10 - Java 21
+echo   2. Minecraft 1.21.11 - Java 21
 echo   3. Minecraft 26.1 release line (26.1.2 target) - Java 25
 echo   4. Minecraft 26.2 universal (Create Fly 6.0.9-1 through 6.0.9-2) - Java 25
 echo   5. Minecraft 26.3 (Create Fly 26.3-6.0.9-2) - Java 25
 echo   6. Build all five Fabric JAR targets
 echo.
 echo Launch a development test client:
-echo   7. Minecraft 1.21.10 beta
-echo   8. Minecraft 1.21.11 beta
+echo   7. Minecraft 1.21.10
+echo   8. Minecraft 1.21.11
 echo   9. Minecraft 26.1.2
-echo  10. Minecraft 26.2 with Create Fly 6.0.9-2 beta
+echo  10. Minecraft 26.2 with Create Fly 6.0.9-2
 echo  11. Minecraft 26.2 compatibility with Create Fly 6.0.9-1
 echo  12. Minecraft 26.3 with Create Fly 26.3-6.0.9-2
 echo   0. Exit

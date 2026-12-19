@@ -1,6 +1,6 @@
-# Minecraft 1.21.11 beta backport
+# Minecraft 1.21.11 Fabric backport
 
-This project builds Copycats+ against Minecraft 1.21.11, Fabric Loader 0.19.3,
+This fully supported backport builds Copycats+ against Minecraft 1.21.11, Fabric Loader 0.19.3,
 Fabric API 0.141.6, and Create Fly 6.0.9-5. It compiles for Java 21.
 The launcher selects the installed Eclipse Temurin JDK 21.
 
@@ -13,17 +13,11 @@ The world, options, and logs are stored under `run-1.21.11/`. Close an existing
 test client before starting another one.
 
 The installable jar is produced by running `gradlew.bat -p backport-1.21.11 build`
-from the repository root; find it under `build/libs/` in this folder. The current
-beta fix candidate is `Copycats-CreateFly-1.21.11-v1.21.jar`.
+from the repository root; find it under `build/libs/` in this folder. The Windows build menu copies `Copycats-CreateFly-1.21.11-v1.22.jar` to `dist/`.
 
-The previous beta.1 release was archived while investigating startup crashes
-reported with larger modpacks. Issues [#10](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/10)
-and [#11](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/11)
-show the same `CreateRegistrate.create(String)` linkage failure during Steam 'n'
-Rails initialization. This candidate relocates Copycats' bundled Create and
-Registrate compatibility classes so they do not shadow APIs used by other mods.
-Test it with Steam 'n' Rails and other Create addons before publishing another
-release.
+This build isolates the bundled Create and Registrate compatibility classes to avoid startup conflicts with Steam 'n' Rails and other Create add-ons. See [#10](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/10) and [#11](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/11).
+
+## Development checks
 
 In the development client, run `/copycats_test` to place every public Copycats
 block near your position. A barrel beside the gallery contains the box and
@@ -48,5 +42,3 @@ remaining blocks and materials.
 If a test fails, note the block, material, action, and whether it happens again.
 Crash reports are saved in `run-1.21.11/crash-reports/`; the ongoing game log is
 `run-1.21.11/logs/latest.log`.
-
-This is a beta backport. In-game checks are still in progress.

@@ -54,7 +54,7 @@ repositories {
     maven { url "https://cursemaven.com" }
 }
 
-version = "3.0.7-createfly+mc.${releaseMinecraftLabel}-v1.21"
+version = "3.0.7-createfly+mc.${releaseMinecraftLabel}-v1.22"
 group = project.maven_group
 
 base {

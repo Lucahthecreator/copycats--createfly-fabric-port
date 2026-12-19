@@ -5,149 +5,67 @@
 
 # Copycats+ · Create Fly Port
 
-**More shapes. Your materials. Multiple Minecraft versions.**
+An unofficial Fabric port of **Create: Copycats+** for **Create Fly**, maintained by [lucahTheCreator](https://github.com/Lucahthecreator) with permission from the Copycats+ team.
 
-An unofficial port of **Create: Copycats+** for **Create Fly**. Supported versions, loaders, dependencies, and build paths are listed in the [compatibility guide](docs/COMPATIBILITY.md).
-
-[![Loader](https://img.shields.io/badge/Loader-Fabric-dbd4c5?style=flat-square)](docs/COMPATIBILITY.md)
-[![Minecraft](https://img.shields.io/badge/Minecraft-multiple%20targets-62b47a?style=flat-square)](docs/COMPATIBILITY.md)
-[![Java](https://img.shields.io/badge/Java-see%20compatibility%20guide-e76f00?style=flat-square)](docs/COMPATIBILITY.md)
+[![Fabric](https://img.shields.io/badge/Loader-Fabric-dbd4c5?style=flat-square)](docs/COMPATIBILITY.md)
 [![Compatibility checks](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/actions/workflows/compatibility.yml/badge.svg)](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/actions/workflows/compatibility.yml)
 
-[**CurseForge**](https://www.curseforge.com/minecraft/mc-mods/createfly-copycats-port) ·
-[**Modrinth**](https://modrinth.com/mod/copycats+-createfly-port) ·
-[**Report a Bug**](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=bug_report.yml) ·
-[**Suggest an Improvement**](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=enhancement.yml)
+[**CurseForge**](https://www.curseforge.com/minecraft/mc-mods/createfly-copycats-port/files) ·
+[**Modrinth**](https://modrinth.com/mod/copycats+-createfly-port/versions) ·
+[**Changelog**](CHANGELOG.md) ·
+[**Report a bug**](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=bug_report.yml)
 
 </div>
 
-> [!NOTE]
-> Maintained by **lucahTheCreator**, with permission from the original Copycats+ team.
-> This is an unofficial port and is not maintained by the original developers.
+Apply block textures to slabs, stairs, slopes, doors, and more. Give each face of a Copycat Box a different material, or use Copycat shafts and cogwheels in working Create machines.
 
-## Build with the blocks you want
+## Supported Minecraft versions
 
-Use copied materials on boards, slabs, stairs, panes, layers, slopes, doors, shafts, cogwheels, and more.
+**All five v1.22 Fabric builds are stable and fully supported** on clients and dedicated servers.
 
-Multi-material blocks let you customize individual parts, while functional blocks integrate with Create machines and contraptions.
+| Minecraft | Choose the JAR labeled | Java |
+| :--- | :--- | :---: |
+| 1.21.10 | `1.21.10` | 21 |
+| 1.21.11 | `1.21.11` | 21 |
+| 26.1, 26.1.1, 26.1.2 | `26.1+` | 25 |
+| 26.2 | `26.2` | 25 |
+| 26.3 | `26.3` | 25 |
 
-- **Flexible shapes** — Build using partial blocks, detailed shapes, and larger pieces.
-- **Copied materials** — Apply existing Minecraft block textures to copycat shapes.
-- **Create integration** — Use functional copycats with machines and moving contraptions.
-- **Connected textures** — Support compatible connected materials, including framed glass.
-
-With ColorLight installed, this port unwraps its model hook to preserve connected textures. ColorLight-specific tinting or lighting may appear differently on copycat surfaces.
-
-Connected-texture rendering also has compatibility handling for Continuity-wrapped models. This integration is being checked across targets and mod combinations; if connected textures fail in your setup, include the Minecraft version, Create Fly version, connected-texture mod and its version, and a screenshot or log in a bug report.
-
-## Latest changes
-
-See the [changelog](CHANGELOG.md) for changes by release and target.
-
-> [!IMPORTANT]
-> This is the current source version. CurseForge and Modrinth may have an earlier published build.
-
-## Compatibility and downloads
-
-The [compatibility guide](docs/COMPATIBILITY.md) is the single list of Minecraft targets, loaders, support status, required dependencies, artifact locations, and build instructions. Use the Windows build menu to see the targets configured for this checkout, or follow the guide to build from a terminal. Add new targets and backports to that matrix and their build tooling; the general installation and development guidance here applies across targets.
-
-### Current targets
-
-| Minecraft | Loader | Copycats+ status | Java |
-| :--- | :--- | :--- | :---: |
-| **1.21.10** | Fabric | Beta · v1.21 · Create Fly 6.0.8-6 and 6.0.9-2 startup tested | 21 |
-| **1.21.11** | Fabric | Beta · v1.21 · Create Fly 6.0.9-5 startup tested | 21 |
-| **26.1** (tested on 26.1.2) | Fabric | Supported · v1.21 | 25 |
-| **26.2** | Fabric | Supported · v1.21 | 25 |
-| **26.3** | Fabric | Beta · v1.21 · server tested with Create Fly 6.0.9-2 and 6.0.9-3 | 25 |
-
-See the [full compatibility matrix](docs/COMPATIBILITY.md) for exact loader and Create Fly versions, build artifacts, and target-specific instructions.
-
-Download published builds from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/createfly-copycats-port/files) or [Modrinth](https://modrinth.com/mod/copycats+-createfly-port/versions). Targets that are still in development may only be available as source builds; follow their module instructions in the compatibility guide.
-
-> [!WARNING]
-> Development and community ports may have different support and release status.
->
-> Current build targets in this repository use Fabric.
-
-## Port modules and community work
-
-The repository contains the main Fabric project and may include backports for other Minecraft versions. The compatibility guide lists the active targets and their build instructions.
+The `26.1+` JAR covers only the three versions listed above. Minecraft 26.2 and 26.3 each need their own JAR. See the [compatibility guide](docs/COMPATIBILITY.md) for tested Create Fly and Fabric versions.
 
 ## Installation
 
-1. Choose a target and loader listed in the [compatibility guide](docs/COMPATIBILITY.md).
-2. Install the Java version, loader, APIs, and Create Fly build listed for that target.
-3. Download a published Copycats+ build from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/createfly-copycats-port/files) or [Modrinth](https://modrinth.com/mod/copycats+-createfly-port/versions). For source-only targets, build the matching module using its documented instructions.
-4. Place the JAR in that Minecraft instance's `mods` folder.
-5. Remove older Copycats+ JARs from the same instance before updating.
-6. Launch Minecraft and test in a creative world. For multiplayer, install matching required mods on both the client and server.
+1. Install the matching Java version and Fabric Loader.
+2. Add Fabric API, Create Fly, and the matching Copycats+ JAR to your `mods` folder. Remove any older Copycats+ JAR first.
+3. For multiplayer, install the same mod versions on the server and each client.
+
+Published files on CurseForge and Modrinth may lag behind the source version.
 
 ## Help and feedback
 
-| Report type | Link |
-| :--- | :--- |
-| Bug or crash | [Report a bug](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=bug_report.yml) |
-| Feature request | [Suggest an improvement](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=enhancement.yml) |
-| Mod compatibility | [Report compatibility issue](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=compatibility.yml) |
-| Installation help | [Ask a question](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=question.yml) |
+[Search issues](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues) · [Ask a question](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=question.yml) · [Report a compatibility issue](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=compatibility.yml) · [Suggest a feature](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/new?template=enhancement.yml)
 
-Before reporting an issue, search [existing issues](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues).
+Include your Minecraft, Fabric Loader, Fabric API, Create Fly, and Copycats+ versions, steps to reproduce the problem, and a log or screenshot.
 
-Include Minecraft version, loader version, Create Fly version, reproduction steps, and logs when possible.
+Connected textures can vary with Continuity and resource packs. ColorLight tinting and lighting may look different on copied surfaces. For rendering issues, include the affected material, resource pack, and rendering mods.
 
-## Development
+## Building and testing
 
-A JDK version supported by the target is required. See the [compatibility guide](docs/COMPATIBILITY.md) for each target's Java requirement.
+On Windows, open **`Copycats Build and Test.bat`** to build one or all five JARs into `dist/` or launch a development client. For Gradle commands and output paths, see the [build guide](docs/COMPATIBILITY.md#build-commands).
 
-```bash
-# Build the default target configured in gradle.properties
-./gradlew build
+In supported development clients, run `/copycats_test` to place a block gallery near you. This command is disabled in normal installations.
 
-# Select a different root-project target
-./gradlew build -Ptarget_version=YOUR_TARGET
+<details>
+<summary>Rendering diagnostics and source layout</summary>
 
-# Backports and alternate loaders use their module-specific instructions
-# See docs/COMPATIBILITY.md for current module paths
-```
+After the first launch, set `enabled=true` in `config/copycats-debug.properties`. Use `limit` to cap log output. Categories include `ct`, `door`, `material`, `shape`, `filter`, and `face_hiding`. Search logs for `[Copycats Debug/` or `Create Fly normals compatibility:`.
 
-On Windows, use `gradlew.bat` instead of `./gradlew`.
+- `patches/src/main/java` contains the main compatibility patches.
+- `reconstructed/src/main/java` contains reconstructed sources. Only selected files are compiled into releases.
+- `backport-*` contains separate Fabric projects for Minecraft 1.21.x.
+- `scripts/` contains build, test, and launch helpers.
 
-Compiled JAR files are located in `build/libs`.
-
-### Windows build and test menu
-
-Double-click **`Copycats Build and Test.bat`** to choose from the build and test actions configured for this checkout. Build artifacts are saved to the location shown by the menu. For automation, use the build scripts and the target-specific commands in the [compatibility guide](docs/COMPATIBILITY.md). Each development launcher documents its required JDK and dependencies alongside its module.
-
-Development-only utilities, including the `/copycats_test` gallery where available, are not included in normal mod installations.
-
-### Rendering diagnostics
-
-After the first launch, edit:
-
-`config/copycats-debug.properties`
-
-Available options include:
-
-- `enabled=true` — Enable all diagnostic categories.
-- `limit` — Limit log output per category.
-- `ct` — Connected textures.
-- `door` — Door rendering.
-- `material` — Copied material handling.
-- `shape` — Shape rendering.
-- `filter` — Rendering filters.
-- `face_hiding` — Face visibility.
-
-Search logs for `[Copycats Debug/` or `Create Fly normals compatibility:`.
-
-### Source layout
-
-- `patches/src/main/java` — Active compatibility patches for the main project.
-- `reconstructed/src/main/java` — Reconstructed source files for the main project.
-- `backport-*` — Separate Fabric targets with their own build files and notes.
-- `scripts/` — Build, test, and development-client helpers.
-
-Not all reconstructed Java files are automatically compiled into releases. Changes to unselected files may not affect the final JAR.
+</details>
 
 ## Credits and permission
 
@@ -179,15 +97,3 @@ Permission to use code contributed by lucahTheCreator does not automatically gra
 Additional public forks or adaptations should obtain the necessary permission from the original Copycats+ team.
 
 </details>
-
----
-
-<div align="center">
-
-**Maintained by [lucahTheCreator](https://github.com/Lucahthecreator)**
-
-*Unofficial Copycats+ port for Create Fly.*
-
-**Unofficial Fabric port · See the compatibility guide for current targets**
-
-</div>
