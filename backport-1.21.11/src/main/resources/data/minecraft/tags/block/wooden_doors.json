@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "copycats:copycat_sliding_door",
-    "copycats:copycat_folding_door"
+    "copycats:copycat_folding_door",
+    "copycats:copycat_door"
   ]
 }

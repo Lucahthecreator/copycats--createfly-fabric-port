@@ -175,7 +175,7 @@ implements SpecialBlockItemRequirement {
         if (property.equals(TOP_RIGHT.getName())) {
             return 0;
         }
-        throw new RuntimeException("Invalid property: " + property);
+        return 0;
     }
 
     @Override
@@ -531,7 +531,7 @@ implements SpecialBlockItemRequirement {
         if (property.equals(TOP_RIGHT.getName())) {
             return TOP_RIGHT;
         }
-        throw new RuntimeException("Invalid property: " + property);
+        return BOTTOM_RIGHT;
     }
 
     public static String getProperty(int horizontal, int vertical) {
@@ -547,7 +547,7 @@ implements SpecialBlockItemRequirement {
         if (horizontal == 1 && vertical == 1) {
             return TOP_LEFT.getName();
         }
-        throw new RuntimeException("Invalid horizontal and vertical values: " + horizontal + ", " + vertical);
+        return BOTTOM_RIGHT.getName();
     }
 
     public static Vector2i getVector(String property) {
@@ -563,7 +563,7 @@ implements SpecialBlockItemRequirement {
         if (property.equals(TOP_LEFT.getName())) {
             return new Vector2i(1, 1);
         }
-        throw new RuntimeException("Invalid property: " + property);
+        return new Vector2i(0, 0);
     }
 
     public static Direction getHorizontal(Direction facing) {
