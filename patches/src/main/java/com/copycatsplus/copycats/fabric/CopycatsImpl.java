@@ -6,10 +6,13 @@ import com.copycatsplus.copycats.compat.CopycatLoadedLightRefresh;
 import com.copycatsplus.copycats.dev.CopycatsDevGalleryCommand;
 import com.copycatsplus.copycats.config.FeatureCategory;
 import com.copycatsplus.copycats.config.FeatureToggle;
+import com.copycatsplus.copycats.foundation.copycat.CopycatMaterialStore;
 import com.copycatsplus.copycats.utility.LogicalSidedProvider;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,6 +34,9 @@ public class CopycatsImpl implements ModInitializer {
         }
         this.registerCreativeTabs();
         ServerLifecycleEvents.SERVER_STARTING.register(this::serverStarting);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> LogicalSidedProvider.setServer(null));
+        ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> CopycatMaterialStore.unloadChunk(level, chunk.getPos()));
+        ServerLevelEvents.UNLOAD.register((server, level) -> CopycatMaterialStore.unloadLevel(level));
     }
 
     private void registerCreativeTabs() {

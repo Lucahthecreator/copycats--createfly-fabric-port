@@ -30,6 +30,13 @@ public class CopycatMaterialStore {
 
     private void setMaterial(BlockPos pos, BlockState state) {
         ChunkPos chunkPos = new ChunkPos(pos);
+        if (state.isAir()) {
+            Map<BlockPos, Either<BlockState, Map<String, BlockState>>> materials = this.materialMap.get(chunkPos);
+            if (materials != null) {
+                materials.remove(pos);
+            }
+            return;
+        }
         this.materialMap.computeIfAbsent(chunkPos, p -> new ConcurrentHashMap()).put(pos, Either.left(state));
     }
 
