@@ -104,7 +104,7 @@ public final class CopycatRenderMaterial {
                 && !(level instanceof ScaledBlockAndTintGetter)) {
             for (String property : copycat.storageProperties()) {
                 boolean exists = copycat.partExists(state, property);
-                boolean faceEmpty = !exists || copycat.getPartialFaceShape(level, state, property, face).isEmpty();
+                boolean faceEmpty = !exists || face == null || copycat.getPartialFaceShape(level, state, property, face).isEmpty();
                 CopycatsDebug.log("material", () -> "contact property pos=" + pos
                         + " property=" + property + " exists=" + exists
                         + " faceEmpty=" + faceEmpty + " face=" + face);
