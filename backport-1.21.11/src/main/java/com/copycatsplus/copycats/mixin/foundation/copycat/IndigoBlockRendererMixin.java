@@ -34,6 +34,10 @@ public class IndigoBlockRendererMixin {
         }
 
         Optional<Boolean> override = CopycatFaceHiding.getRenderOverride(blockView, blockPos, blockState, face);
+        if (override.isEmpty()) {
+            return;
+        }
+
         CopycatsDebug.log("render", () -> "indigo shouldDrawSide pos=" + blockPos
                 + " state=" + blockState + " face=" + face
                 + " overrideShouldRender=" + override);

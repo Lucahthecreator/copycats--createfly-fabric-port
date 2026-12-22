@@ -136,12 +136,12 @@ extends WrapperBlockStateModel {
         for (Map.Entry<BlockState, List<BlockModelPart>> entry : partsByMaterial.entrySet()) {
             ChunkSectionLayer layer = renderLayer(entry.getKey());
             for (BlockModelPart part : List.copyOf(entry.getValue())) {
-                emitPart(emitter, part, layer, cullTest);
+                emitPart(emitter, part, layer, cullTest, world, pos, entry.getKey());
             }
         }
         // The vanilla fallback has no block entity material to group by.
         for (BlockModelPart part : List.copyOf(parts)) {
-            emitPart(emitter, part, renderLayer(state), cullTest);
+            emitPart(emitter, part, renderLayer(state), cullTest, world, pos, state);
         }
     }
 
@@ -153,8 +153,18 @@ extends WrapperBlockStateModel {
                 : ItemBlockRenderTypes.getChunkRenderType(material);
     }
 
+    private static void applyTint(QuadEmitter emitter, BlockAndTintGetter world, BlockPos pos, BlockState material) {
+        int tintIndex = emitter.tintIndex();
+        if (tintIndex == -1) {
+            return;
+        }
+        int color = 0xFF000000 | Minecraft.getInstance().getBlockColors().getColor(material, world, pos, tintIndex);
+        emitter.color(color, color, color, color);
+        emitter.tintIndex(-1);
+    }
+
     private static void emitPart(QuadEmitter emitter, BlockModelPart part, ChunkSectionLayer layer,
-                                 Predicate<Direction> cullTest) {
+                                 Predicate<Direction> cullTest, BlockAndTintGetter world, BlockPos pos, BlockState material) {
         TriState ambientOcclusion = part.useAmbientOcclusion() ? TriState.DEFAULT : TriState.FALSE;
         for (Direction direction : Direction.values()) {
             for (BakedQuad quad : part.getQuads(direction)) {
@@ -166,6 +176,7 @@ extends WrapperBlockStateModel {
                 }
                 emitter.cullFace(cullFace);
                 emitter.fromBakedQuad(quad);
+                applyTint(emitter, world, pos, material);
                 emitter.renderLayer(layer);
                 emitter.ambientOcclusion(ambientOcclusion);
                 emitter.emit();
@@ -177,6 +188,7 @@ extends WrapperBlockStateModel {
         for (BakedQuad quad : part.getQuads(null)) {
             emitter.cullFace(null);
             emitter.fromBakedQuad(quad);
+            applyTint(emitter, world, pos, material);
             emitter.renderLayer(layer);
             emitter.ambientOcclusion(ambientOcclusion);
             emitter.emit();

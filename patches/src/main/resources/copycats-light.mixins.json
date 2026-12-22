@@ -8,6 +8,7 @@
     "foundation.copycat.CopycatBlockLightEngineMixin",
     "foundation.copycat.CopycatLightChunkMixin",
     "foundation.copycat.CopycatLightBlockEntityMixin",
+    "foundation.copycat.CopycatLightSyncedBlockEntityMixin",
     "foundation.copycat.BlockStateBaseMixin",
     "foundation.copycat.CopycatBlockMixin",
     "foundation.copycat.CopycatBlockEntityMixin",

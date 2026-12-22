@@ -60,7 +60,7 @@ public abstract class CopycatLightChunkMixin implements CopycatLightSources {
         }
     }
 
-    @Inject(method = "registerAllBlockEntitiesAfterLevelLoad", at = @At("TAIL"))
+    @Inject(method = {"registerAllBlockEntitiesAfterLevelLoad", "replaceWithPacketData"}, at = @At("TAIL"))
     private void copycats$onLoad(CallbackInfo ci) {
         for (BlockEntity entity : ((LevelChunk) (Object) this).getBlockEntities().values()) {
             if (entity instanceof ICopycatBlockEntity) copycats$refreshEmission(entity);
