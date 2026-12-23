@@ -63,6 +63,7 @@ import com.zurrtum.create.content.fluids.pipes.FluidPipeBlock;
 import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -75,6 +76,7 @@ import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.model.FabricBlockStateModel;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -135,20 +137,33 @@ extends WrapperBlockStateModel {
     public void emitQuads(QuadEmitter emitter, BlockAndTintGetter world, BlockPos pos, BlockState state,
                           RandomSource random, Predicate<Direction> cullTest) {
         List<BlockStateModelPart> parts = new ArrayList<>();
-        addPartsWithInfo(world, pos, state, random, parts);
-        if (parts.isEmpty()) {
-            return;
-        }
-
-        TriState ambientOcclusion = parts.getFirst().useAmbientOcclusion() ? TriState.DEFAULT : TriState.FALSE;
+        Map<BlockState, List<BlockStateModelPart>> partsByMaterial = new LinkedHashMap<>();
+        addPartsWithInfo(world, pos, state, random, parts, partsByMaterial);
         // Snapshot before emission because quad transforms are allowed to render other models recursively.
+        for (Map.Entry<BlockState, List<BlockStateModelPart>> entry : partsByMaterial.entrySet()) {
+            for (BlockStateModelPart part : List.copyOf(entry.getValue())) {
+                emitPart(emitter, part, cullTest, world, pos, entry.getKey());
+            }
+        }
         for (BlockStateModelPart part : List.copyOf(parts)) {
-            emitPart(emitter, part, ambientOcclusion, cullTest);
+            emitPart(emitter, part, cullTest, world, pos, state);
         }
     }
 
-    private static void emitPart(QuadEmitter emitter, BlockStateModelPart part, TriState ambientOcclusion,
-                                 Predicate<Direction> cullTest) {
+    private static void applyTint(QuadEmitter emitter, BlockAndTintGetter world, BlockPos pos, BlockState material) {
+        int tintIndex = emitter.tintIndex();
+        if (tintIndex == -1) {
+            return;
+        }
+        BlockTintSource tint = Minecraft.getInstance().getBlockColors().getTintSource(material, tintIndex);
+        int color = tint == null ? -1 : 0xFF000000 | tint.colorInWorld(material, world, pos);
+        emitter.color(color, color, color, color);
+        emitter.tintIndex(-1);
+    }
+
+    private static void emitPart(QuadEmitter emitter, BlockStateModelPart part, Predicate<Direction> cullTest,
+                                 BlockAndTintGetter world, BlockPos pos, BlockState material) {
+        TriState ambientOcclusion = part.useAmbientOcclusion() ? TriState.DEFAULT : TriState.FALSE;
         for (Direction direction : Direction.values()) {
             if (cullTest.test(direction)) {
                 continue;
@@ -156,6 +171,7 @@ extends WrapperBlockStateModel {
             for (BakedQuad quad : part.getQuads(direction)) {
                 emitter.cullFace(direction);
                 emitter.fromBakedQuad(quad);
+                applyTint(emitter, world, pos, material);
                 emitter.ambientOcclusion(ambientOcclusion);
                 emitter.emit();
             }
@@ -165,12 +181,18 @@ extends WrapperBlockStateModel {
         }
         for (BakedQuad quad : part.getQuads(null)) {
             emitter.fromBakedQuad(quad);
+            applyTint(emitter, world, pos, material);
             emitter.ambientOcclusion(ambientOcclusion);
             emitter.emit();
         }
     }
 
     public void addPartsWithInfo(BlockAndTintGetter world, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> output) {
+        addPartsWithInfo(world, pos, state, random, output, null);
+    }
+
+    private void addPartsWithInfo(BlockAndTintGetter world, BlockPos pos, BlockState state, RandomSource random,
+                                  List<BlockStateModelPart> output, Map<BlockState, List<BlockStateModelPart>> groupedOutput) {
         ICopycatBlockEntity copycat;
         block12: {
             block11: {
@@ -200,7 +222,7 @@ extends WrapperBlockStateModel {
             return;
         }
         if (this.core != null) {
-            this.addCoreParts(world, pos, state, random, output, copycat, false);
+            this.addCoreParts(world, pos, state, random, output, copycat, false, this.core, this.entries, groupedOutput);
             return;
         }
         BlockState material = CreateFlyCopycatModel.resolveMaterialForRender(world, pos, copycat.getMaterial());
@@ -219,7 +241,7 @@ extends WrapperBlockStateModel {
             for (Direction direction : Direction.values()) {
                 CreateFlyCopycatModel.addCroppedQuads(builder, part.getQuads(direction), boxes);
             }
-            output.add((BlockStateModelPart)new SimpleModelWrapper(builder.build(), part.useAmbientOcclusion(), part.particleMaterial()));
+            addPart(output, groupedOutput, material, (BlockStateModelPart)new SimpleModelWrapper(builder.build(), part.useAmbientOcclusion(), part.particleMaterial()));
         }
         CopycatsDebug.log("model", () -> "cropped render done pos=" + pos
                 + " state=" + state + " material=" + material

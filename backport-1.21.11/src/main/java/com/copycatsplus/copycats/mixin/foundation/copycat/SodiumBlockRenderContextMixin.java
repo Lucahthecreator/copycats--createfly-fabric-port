@@ -34,6 +34,10 @@ public class SodiumBlockRenderContextMixin {
         }
 
         Optional<Boolean> override = CopycatFaceHiding.getRenderOverride(level, pos, state, face);
+        if (override.isEmpty()) {
+            return;
+        }
+
         CopycatsDebug.log("render", () -> "sodium shouldDrawSide pos=" + pos
                 + " state=" + state + " face=" + face
                 + " override=" + override);

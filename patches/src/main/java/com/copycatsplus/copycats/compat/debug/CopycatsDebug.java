@@ -18,6 +18,7 @@ public final class CopycatsDebug {
     private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir()
             .resolve("copycats-debug.properties");
     private static final ConcurrentHashMap<String, AtomicInteger> COUNTS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Boolean> ENABLED = new ConcurrentHashMap<>();
 
     private static volatile Properties config = defaults();
     private static volatile long lastCheck;
@@ -29,13 +30,20 @@ public final class CopycatsDebug {
 
     public static boolean enabled(String category) {
         reloadIfNeeded();
+        Boolean cached = ENABLED.get(category);
+        if (cached != null) {
+            return cached;
+        }
+
         String key = normalize(category);
-        return Boolean.getBoolean("copycats.debug")
+        boolean enabled = Boolean.getBoolean("copycats.debug")
                 || Boolean.getBoolean("copycats.debug." + key)
                 || environmentEnabled("COPYCATS_DEBUG")
                 || environmentEnabled("COPYCATS_DEBUG_" + key.toUpperCase(Locale.ROOT))
                 || (Boolean.parseBoolean(config.getProperty("enabled", "false"))
                 && Boolean.parseBoolean(config.getProperty(key, "false")));
+        ENABLED.put(category, enabled);
+        return enabled;
     }
 
     public static boolean anyEnabled(String... categories) {
@@ -77,6 +85,7 @@ public final class CopycatsDebug {
                 return;
             }
             lastCheck = now;
+            ENABLED.clear();
             try {
                 if (Files.notExists(CONFIG_PATH)) {
                     Files.createDirectories(CONFIG_PATH.getParent());

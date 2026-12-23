@@ -45,7 +45,7 @@ public abstract class ScaledBlockAndTintGetterMixin {
 
         Direction face = copycats$directionBetween(origin, targetPos);
         boolean allow = copycats$hasSlab(source, target)
-                ? CopycatConnectivity.canConnectForCT(wrapped, origin, targetPos, source, target, source, face)
+                ? face != null && CopycatConnectivity.canConnectForCT(wrapped, origin, targetPos, source, target, source, face)
                 : CopycatRenderShape.usesMatchingShapeTextures(source, target);
         CopycatsDebug.log("filter", () -> "scaled sourcePos=" + origin + " source=" + source
                 + " scaledTargetPos=" + pos + " targetPos=" + targetPos

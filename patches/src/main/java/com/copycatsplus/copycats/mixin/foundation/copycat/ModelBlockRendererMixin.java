@@ -37,6 +37,10 @@ public class ModelBlockRendererMixin {
 
         BlockPos pos = neighborPos.relative(face.getOpposite());
         Optional<Boolean> override = CopycatFaceHiding.getRenderOverride(reader, pos, state, face);
+        if (override.isEmpty()) {
+            return;
+        }
+
         CopycatsDebug.log("render", () -> "vanilla shouldRenderFace pos=" + pos
                 + " neighborPos=" + neighborPos + " state=" + state
                 + " face=" + face + " override=" + override);
