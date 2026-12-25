@@ -33,6 +33,7 @@
 package com.copycatsplus.copycats.foundation.copycat.model;
 
 import com.copycatsplus.copycats.CopycatsClient;
+import com.copycatsplus.copycats.compat.render.CopycatAnimatedBuffers;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlockEntity;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelVisuals;
 import com.copycatsplus.copycats.foundation.copycat.ICopycatBlockEntity;
@@ -47,6 +48,7 @@ import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntit
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.simpleRelays.BracketedKineticBlockEntity;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -96,15 +98,21 @@ implements BlockEntityRenderer<BracketedKineticBlockEntity, CopycatKineticRender
         if (copycatModel == null) {
             return;
         }
-        Map<BlockState, List<BlockStateModelPart>> partsByMaterial = copycatModel.getAnimationPartsByMaterial((BlockAndTintGetter)level, blockEntity.getBlockPos(), state, RandomSource.create((long)42L), copycat);
-        if (partsByMaterial.isEmpty()) {
+        BlockPos pos = blockEntity.getBlockPos();
+        Map<BlockState, SuperByteBuffer> buffers = CopycatAnimatedBuffers.get((BlockAndTintGetter)level, pos, state, copycat, "kinetic", () -> {
+            Map<BlockState, SuperByteBuffer> built = new HashMap<>();
+            copycatModel.getAnimationPartsByMaterial((BlockAndTintGetter)level, pos, state, RandomSource.create((long)42L), copycat).forEach((material, parts) ->
+                    built.put(material, CopycatsClient.withAnimatedTint(material, (BlockAndTintGetter)level, pos, () -> SuperBufferFactory.getInstance().createForBlock((BlockStateModel)new FixedPartsModel(parts), state))));
+            return built;
+        });
+        if (buffers.isEmpty()) {
             return;
         }
         Direction.Axis axis = KineticBlockEntityRenderer.getRotationAxisOf((KineticBlockEntity)blockEntity);
-        partsByMaterial.forEach((material, parts) -> {
+        buffers.forEach((material, buffer) -> {
             boolean translucent = CopycatTranslucentRendering.isTranslucent(material);
             if (flywheelActive && !translucent) return;
-            SuperByteBufferRenderState modelState = ((SuperByteBuffer)CopycatsClient.withAnimatedTint(material, (BlockAndTintGetter)level, blockEntity.getBlockPos(), () -> SuperBufferFactory.getInstance().createForBlock((BlockStateModel)new FixedPartsModel((List<BlockStateModelPart>)parts), state)).cardinalLighting(level).rotateCentered(KineticBlockEntityRenderer.getAngleForBe((KineticBlockEntity)blockEntity, (BlockPos)blockEntity.getBlockPos(), (Direction.Axis)axis), axis.getPositive())).light(renderState.lightCoords).extractRenderState();
+            SuperByteBufferRenderState modelState = buffer.cardinalLighting(level).rotateCentered(KineticBlockEntityRenderer.getAngleForBe((KineticBlockEntity)blockEntity, pos, axis), axis.getPositive()).light(renderState.lightCoords).extractRenderState();
             renderState.models.add(new MaterialModel(modelState, translucent));
         });
     }

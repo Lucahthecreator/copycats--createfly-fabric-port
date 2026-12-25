@@ -39,17 +39,19 @@ package com.copycatsplus.copycats.content.copycat.sliding_door;
 
 import com.copycatsplus.copycats.CopycatsClient;
 import com.copycatsplus.copycats.compat.debug.CopycatsDebug;
+import com.copycatsplus.copycats.compat.render.CopycatAnimatedBuffers;
 import com.copycatsplus.copycats.content.copycat.sliding_door.CopycatFoldingDoorModelCore;
 import com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlockEntity;
 import com.copycatsplus.copycats.foundation.copycat.model.CreateFlyCopycatModel;
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.SuperBufferFactory;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.LightTexture;
@@ -119,10 +121,10 @@ implements BlockEntityRenderer<CopycatSlidingDoorBlockEntity, CopycatSlidingDoor
             Matrix4f upperLeftLightTransform = upperLightTransform;
             Matrix4f lowerRightLightTransform = lowerLightTransform;
             Matrix4f upperRightLightTransform = upperLightTransform;
-            renderState.lowerLeft = CopycatSlidingDoorRenderBridge.createModel(level, lowerPos, lowerState, blockEntity, lowerLeftLightTransform, renderState.lightCoords, new CopycatFoldingDoorModelCore(true, true));
-            renderState.upperLeft = CopycatSlidingDoorRenderBridge.createModel(level, upperPos, upperState, blockEntity, upperLeftLightTransform, renderState.lightCoords, new CopycatFoldingDoorModelCore(true, true));
-            renderState.lowerRight = CopycatSlidingDoorRenderBridge.createModel(level, lowerPos, lowerState, blockEntity, lowerRightLightTransform, renderState.lightCoords, new CopycatFoldingDoorModelCore(false, true));
-            renderState.upperRight = CopycatSlidingDoorRenderBridge.createModel(level, upperPos, upperState, blockEntity, upperRightLightTransform, renderState.lightCoords, new CopycatFoldingDoorModelCore(false, true));
+            renderState.lowerLeft = CopycatSlidingDoorRenderBridge.createModel(level, lowerPos, lowerState, blockEntity, lowerLeftLightTransform, renderState.lightCoords, true);
+            renderState.upperLeft = CopycatSlidingDoorRenderBridge.createModel(level, upperPos, upperState, blockEntity, upperLeftLightTransform, renderState.lightCoords, true);
+            renderState.lowerRight = CopycatSlidingDoorRenderBridge.createModel(level, lowerPos, lowerState, blockEntity, lowerRightLightTransform, renderState.lightCoords, false);
+            renderState.upperRight = CopycatSlidingDoorRenderBridge.createModel(level, upperPos, upperState, blockEntity, upperRightLightTransform, renderState.lightCoords, false);
             return;
         }
         renderState.lowerLeft = null;
@@ -139,7 +141,7 @@ implements BlockEntityRenderer<CopycatSlidingDoorBlockEntity, CopycatSlidingDoor
         renderState.upper = CopycatSlidingDoorRenderBridge.createModel(level, upperPos, upperState, blockEntity, upperLightTransform, renderState.lightCoords);
     }
 
-    private static SuperByteBuffer createModel(Level level, BlockPos pos, BlockState state, CopycatSlidingDoorBlockEntity blockEntity, Matrix4f lightTransform, int baseLight) {
+    private static Panel createModel(Level level, BlockPos pos, BlockState state, CopycatSlidingDoorBlockEntity blockEntity, Matrix4f lightTransform, int baseLight) {
         BlockState material = getMaterialForHalf(blockEntity, state);
         int materialLight = material.getLightEmission();
         BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(state);
@@ -149,23 +151,24 @@ implements BlockEntityRenderer<CopycatSlidingDoorBlockEntity, CopycatSlidingDoor
                     + " state=" + state + " registered=" + model.getClass().getName());
             return null;
         }
-        ArrayList<BlockModelPart> parts = new ArrayList<BlockModelPart>();
-        copycatModel.addAnimationParts((BlockAndTintGetter)level, pos, state, RandomSource.create((long)42L), parts, blockEntity);
-        if (parts.isEmpty()) {
-            CopycatsDebug.log("door", () -> "empty animated door model pos=" + pos + " state=" + state);
+        SuperByteBuffer buffer = CopycatAnimatedBuffers.get(level, pos, state, blockEntity, "sliding", () -> {
+            ArrayList<BlockModelPart> parts = new ArrayList<BlockModelPart>();
+            copycatModel.addAnimationParts((BlockAndTintGetter)level, pos, state, RandomSource.create((long)42L), parts, blockEntity);
+            if (parts.isEmpty()) {
+                CopycatsDebug.log("door", () -> "empty animated door model pos=" + pos + " state=" + state);
+                return Map.of();
+            }
+            return Map.of(material, CopycatsClient.withAnimatedTint(material, level, pos,
+                    () -> SuperBufferFactory.getInstance().createForBlock(parts, state, new PoseStack())));
+        }).get(material);
+        if (buffer == null) {
             return null;
         }
         // Packed light avoids sampling inside the thin door's solid wrapper.
-        SuperByteBuffer buffer = CopycatsClient.withAnimatedTint(material, level, pos,
-                () -> SuperBufferFactory.getInstance().createForBlock(parts, state, new PoseStack()));
-        buffer.light(baseLight);
-        if (materialLight > 0) {
-            buffer.light(CopycatSlidingDoorRenderBridge.emissionLight(baseLight, materialLight));
-        }
-        return buffer;
+        return new Panel(buffer, materialLight > 0 ? CopycatSlidingDoorRenderBridge.emissionLight(baseLight, materialLight) : baseLight);
     }
 
-    private static SuperByteBuffer createModel(Level level, BlockPos pos, BlockState state, CopycatSlidingDoorBlockEntity blockEntity, Matrix4f lightTransform, int baseLight, CopycatFoldingDoorModelCore animationCore) {
+    private static Panel createModel(Level level, BlockPos pos, BlockState state, CopycatSlidingDoorBlockEntity blockEntity, Matrix4f lightTransform, int baseLight, boolean left) {
         BlockState material = getMaterialForHalf(blockEntity, state);
         int materialLight = material.getLightEmission();
         BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(state);
@@ -175,19 +178,20 @@ implements BlockEntityRenderer<CopycatSlidingDoorBlockEntity, CopycatSlidingDoor
                     + " state=" + state + " registered=" + model.getClass().getName());
             return null;
         }
-        ArrayList<BlockModelPart> parts = new ArrayList<BlockModelPart>();
-        copycatModel.addAnimationParts((BlockAndTintGetter)level, pos, state, RandomSource.create((long)42L), parts, blockEntity, animationCore);
-        if (parts.isEmpty()) {
-            CopycatsDebug.log("door", () -> "empty animated folding-door model pos=" + pos + " state=" + state);
+        SuperByteBuffer buffer = CopycatAnimatedBuffers.get(level, pos, state, blockEntity, left ? "left" : "right", () -> {
+            ArrayList<BlockModelPart> parts = new ArrayList<BlockModelPart>();
+            copycatModel.addAnimationParts((BlockAndTintGetter)level, pos, state, RandomSource.create((long)42L), parts, blockEntity, new CopycatFoldingDoorModelCore(left, true));
+            if (parts.isEmpty()) {
+                CopycatsDebug.log("door", () -> "empty animated folding-door model pos=" + pos + " state=" + state);
+                return Map.of();
+            }
+            return Map.of(material, CopycatsClient.withAnimatedTint(material, level, pos,
+                    () -> SuperBufferFactory.getInstance().createForBlock(parts, state, new PoseStack())));
+        }).get(material);
+        if (buffer == null) {
             return null;
         }
-        SuperByteBuffer buffer = CopycatsClient.withAnimatedTint(material, level, pos,
-                () -> SuperBufferFactory.getInstance().createForBlock(parts, state, new PoseStack()));
-        buffer.light(baseLight);
-        if (materialLight > 0) {
-            buffer.light(CopycatSlidingDoorRenderBridge.emissionLight(baseLight, materialLight));
-        }
-        return buffer;
+        return new Panel(buffer, materialLight > 0 ? CopycatSlidingDoorRenderBridge.emissionLight(baseLight, materialLight) : baseLight);
     }
 
     private static int emissionLight(int baseLight, int materialLight) {
@@ -215,19 +219,19 @@ implements BlockEntityRenderer<CopycatSlidingDoorBlockEntity, CopycatSlidingDoor
         poseStack.pushPose();
         poseStack.translate(renderState.offsetX, 0.0f, renderState.offsetZ);
         if (renderState.lower != null) {
-            submitNodeCollector.submitCustomGeometry(poseStack, renderState.lowerLayer, renderState.lower::renderInto);
+            submitNodeCollector.submitCustomGeometry(poseStack, renderState.lowerLayer, renderState.lower::render);
         }
         poseStack.popPose();
         poseStack.pushPose();
         poseStack.translate(renderState.offsetX, 1.0f, renderState.offsetZ);
         if (renderState.upper != null) {
-            submitNodeCollector.submitCustomGeometry(poseStack, renderState.upperLayer, renderState.upper::renderInto);
+            submitNodeCollector.submitCustomGeometry(poseStack, renderState.upperLayer, renderState.upper::render);
         }
         poseStack.popPose();
     }
 
     private static void submitFoldingPanel(RenderState renderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, boolean left) {
-        SuperByteBuffer upper;
+        Panel upper;
         float direction = renderState.flip ? -1.0f : 1.0f;
         poseStack.pushPose();
         poseStack.translate(0.0f, -0.001953125f, 0.0f);
@@ -244,14 +248,14 @@ implements BlockEntityRenderer<CopycatSlidingDoorBlockEntity, CopycatSlidingDoor
         if (renderState.flip) {
             poseStack.translate(0.0f, 0.0f, -0.5f);
         }
-        SuperByteBuffer lower = left ? renderState.lowerLeft : renderState.lowerRight;
+        Panel lower = left ? renderState.lowerLeft : renderState.lowerRight;
         upper = left ? renderState.upperLeft : renderState.upperRight;
         if (lower != null) {
-            submitNodeCollector.submitCustomGeometry(poseStack, renderState.lowerLayer, lower::renderInto);
+            submitNodeCollector.submitCustomGeometry(poseStack, renderState.lowerLayer, lower::render);
         }
         poseStack.translate(0.0f, 1.0f, 0.0f);
         if (upper != null) {
-            submitNodeCollector.submitCustomGeometry(poseStack, renderState.upperLayer, upper::renderInto);
+            submitNodeCollector.submitCustomGeometry(poseStack, renderState.upperLayer, upper::render);
         }
         poseStack.popPose();
     }
@@ -266,12 +270,12 @@ implements BlockEntityRenderer<CopycatSlidingDoorBlockEntity, CopycatSlidingDoor
 
     public static class RenderState
     extends BlockEntityRenderState {
-        SuperByteBuffer lower;
-        SuperByteBuffer upper;
-        SuperByteBuffer lowerLeft;
-        SuperByteBuffer upperLeft;
-        SuperByteBuffer lowerRight;
-        SuperByteBuffer upperRight;
+        Panel lower;
+        Panel upper;
+        Panel lowerLeft;
+        Panel upperLeft;
+        Panel lowerRight;
+        Panel upperRight;
         RenderType lowerLayer;
         RenderType upperLayer;
         Direction facing = Direction.NORTH;
@@ -281,6 +285,13 @@ implements BlockEntityRenderer<CopycatSlidingDoorBlockEntity, CopycatSlidingDoor
         float forwardOffset;
         float offsetX;
         float offsetZ;
+    }
+
+    private record Panel(SuperByteBuffer buffer, int light) {
+        void render(PoseStack.Pose pose, VertexConsumer consumer) {
+            this.buffer.light(this.light);
+            this.buffer.renderInto(pose, consumer);
+        }
     }
 
 }
