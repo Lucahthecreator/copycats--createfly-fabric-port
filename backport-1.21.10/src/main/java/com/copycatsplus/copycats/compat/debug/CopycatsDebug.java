@@ -24,12 +24,15 @@ public final class CopycatsDebug {
     private static volatile long lastCheck;
     private static volatile long lastModified = -1;
     private static volatile boolean reportedConfig;
+    private static volatile boolean active;
 
     private CopycatsDebug() {
     }
 
     public static boolean enabled(String category) {
-        reloadIfNeeded();
+        if (!active) {
+            return false;
+        }
         Boolean cached = ENABLED.get(category);
         if (cached != null) {
             return cached;
@@ -74,7 +77,7 @@ public final class CopycatsDebug {
         return CONFIG_PATH;
     }
 
-    private static void reloadIfNeeded() {
+    public static void reloadIfNeeded() {
         long now = System.currentTimeMillis();
         if (now - lastCheck < RELOAD_INTERVAL_MS) {
             return;
@@ -109,6 +112,8 @@ public final class CopycatsDebug {
                 reportConfig(loaded);
             } catch (IOException exception) {
                 System.err.println("[Copycats Debug] Could not load " + CONFIG_PATH + ": " + exception.getMessage());
+            } finally {
+                active = anyRequested();
             }
         }
     }
@@ -160,6 +165,12 @@ public final class CopycatsDebug {
         defaults.setProperty("config", "false");
         defaults.setProperty("limit", "2000");
         return defaults;
+    }
+
+    private static boolean anyRequested() {
+        return Boolean.parseBoolean(config.getProperty("enabled", "false"))
+                || System.getProperties().stringPropertyNames().stream().anyMatch(name -> name.startsWith("copycats.debug"))
+                || System.getenv().keySet().stream().anyMatch(name -> name.startsWith("COPYCATS_DEBUG"));
     }
 
     private static boolean environmentEnabled(String name) {
