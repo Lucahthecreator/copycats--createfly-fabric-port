@@ -18,7 +18,7 @@ body:
     id: copycats
     attributes:
       label: Copycats+ version or full JAR filename
-      placeholder: "Copycats+-Fabric-26.2-v1.16.jar"
+      placeholder: "Copycats-CreateFly-26.2-v1.25.jar"
     validations:
       required: true
   - type: input

@@ -13,7 +13,7 @@ The world, options, and logs are stored under `run-1.21.11/`. Close an existing
 test client before starting another one.
 
 The installable jar is produced by running `gradlew.bat -p backport-1.21.11 build`
-from the repository root; find it under `build/libs/` in this folder. The Windows build menu copies `Copycats-CreateFly-1.21.11-v1.22.jar` to `dist/`.
+from the repository root; find it under `build/libs/` in this folder. The Windows build menu copies `Copycats-CreateFly-1.21.11-v1.25.jar` to `dist/`.
 
 This build isolates the bundled Create and Registrate compatibility classes to avoid startup conflicts with Steam 'n' Rails and other Create add-ons. See [#10](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/10) and [#11](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/issues/11).
 

@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.25 - 2026-12-26
+
+### Performance
+
+- Reduced repeated face visibility checks when Fabric’s Indigo renderer rebuilds chunks with Copycat blocks.
+- Removed unnecessary per-tick work from Copycat Panes.
+- Reduced overhead when debug logging is disabled.
+
+Thanks to [Samp-ul](https://github.com/Samp-ul) for testing and contributing [#25](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/pull/25).
+
+## v1.24 - 2026-12-23
+
+### Fixed
+
+- Fixed a connected texture crash that could occur near Copycat slabs and cogwheels.
+- Restored biome colors for grass and leaves on Copycat slabs, boards, bytes, and half layers.
+- Fixed stale lighting when the client receives updated Copycat materials or chunk data.
+
+### Performance
+
+- Reduced unnecessary debug checks while rendering chunk sections.
+
+Thanks to [Samp-ul](https://github.com/Samp-ul) for [#24](https://github.com/Lucahthecreator/copycats--createfly-fabric-port/pull/24).
+
+## v1.23 - 2026-12-20
+
+### Fixed
+
+- Fixed a memory leak that kept copied materials in memory after chunks unloaded on clients and servers (#23).
+- Prevented material resets from recreating cache entries for unloaded chunks.
+- Cleared cached materials when server worlds unload and released the server reference when a singleplayer world or dedicated server stops.
+
+Thanks to [Samp-ul](https://github.com/Samp-ul) for the fix.
+
 ## v1.22 - 2026-12-18
 
 ### Fixed

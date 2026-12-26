@@ -20,7 +20,7 @@ Build it from the repository root:
 ./gradlew.bat -p backport-1.21.10 clean build
 ```
 
-The JAR is written to `build/libs/` in this folder. The Windows build menu copies `Copycats-CreateFly-1.21.10-v1.22.jar` into `dist/`.
+The JAR is written to `build/libs/` in this folder. The Windows build menu copies `Copycats-CreateFly-1.21.10-v1.25.jar` into `dist/`.
 
 To launch the isolated development client, use `run-test-client.bat` or choose it in `Copycats Build and Test.bat`. Its world and logs are kept in `run-1.21.10/`.
 

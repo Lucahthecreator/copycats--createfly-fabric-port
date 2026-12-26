@@ -21,7 +21,7 @@ Apply block textures to slabs, stairs, slopes, doors, and more. Give each face o
 
 ## Supported Minecraft versions
 
-**All five v1.22 Fabric builds are stable and fully supported** on clients and dedicated servers.
+**All five v1.25 Fabric builds are stable and fully supported** on clients and dedicated servers.
 
 | Minecraft | Choose the JAR labeled | Java |
 | :--- | :--- | :---: |
@@ -58,7 +58,7 @@ In supported development clients, run `/copycats_test` to place a block gallery 
 <details>
 <summary>Rendering diagnostics and source layout</summary>
 
-After the first launch, set `enabled=true` in `config/copycats-debug.properties`. Use `limit` to cap log output. Categories include `ct`, `door`, `material`, `shape`, `filter`, and `face_hiding`. Search logs for `[Copycats Debug/` or `Create Fly normals compatibility:`.
+After the first launch, open `config/copycats-debug.properties`. Set `enabled=true` and turn on a category such as `face_hiding=true` or `ct=true`. Changes take effect while the game is running. Use `limit` to cap log output and set `enabled=false` when finished. Search logs for `[Copycats Debug/` or `Create Fly normals compatibility:`.
 
 - `patches/src/main/java` contains the main compatibility patches.
 - `reconstructed/src/main/java` contains reconstructed sources. Only selected files are compiled into releases.
@@ -74,7 +74,7 @@ After the first launch, set `enabled=true` in `config/copycats-debug.properties`
 | **Original Copycats+** | Lysine, Bennyboy1695, Redcat_XVIII, and the Copycats+ team |
 | **Create Fly** | ZurrTum and contributors |
 | **Fabric port** | lucahTheCreator |
-| **Bug testing** | [E-Thang](https://github.com/E-Thang) |
+| **Bug testing** | [E-Thang](https://github.com/E-Thang) and [Samp-ul](https://github.com/Samp-ul) |
 
 [Original Copycats+](https://github.com/copycats-plus/copycats) ·
 [Create Fly](https://github.com/ZurrTum/Create-Fly) ·

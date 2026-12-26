@@ -1,6 +1,6 @@
 # Compatibility and build guide
 
-All five Copycats+ v1.22 builds are stable and fully supported on Fabric. See the [README](../README.MD#installation) for installation instructions.
+All five Copycats+ v1.25 builds are stable and fully supported on Fabric. See the [README](../README.MD#installation) for installation instructions.
 
 ## Supported versions
 
@@ -19,6 +19,12 @@ The `26.1+` JAR accepts 26.1, 26.1.1, and 26.1.2. Testing for this group used 26
 ## Create Fly version compatibility
 
 The 26.x builds accept Create Fly versions from `6.0.9-1` up to, but excluding, `6.0.10`. The minimum is `6.0.8-6` for Minecraft 1.21.10 and `6.0.9-5` for 1.21.11. The same upper limit applies to both backports.
+
+## Rendering and pane lighting
+
+The v1.25 update keeps the same dependency ranges as v1.24. Fabric’s Indigo renderer now checks each side once per block during a chunk rebuild. Other renderers may handle face visibility differently. When reporting missing faces, include the renderer, copied material, and neighboring block.
+
+Copycat Panes no longer run a block entity tick. Dedicated server tests on 1.21.10, 1.21.11, 26.1.2, 26.2, and 26.3 confirmed that a pane with an ochre froglight lit the block above it to level 14. Switching to stone returned the light level to 0.
 
 ## Artifacts
 
