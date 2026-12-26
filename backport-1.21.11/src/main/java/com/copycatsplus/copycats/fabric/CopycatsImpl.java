@@ -3,6 +3,7 @@ package com.copycatsplus.copycats.fabric;
 import com.copycatsplus.copycats.CCBlocks;
 import com.copycatsplus.copycats.Copycats;
 import com.copycatsplus.copycats.compat.CopycatLoadedLightRefresh;
+import com.copycatsplus.copycats.compat.debug.CopycatsDebug;
 import com.copycatsplus.copycats.dev.CopycatsDevGalleryCommand;
 import com.copycatsplus.copycats.config.FeatureCategory;
 import com.copycatsplus.copycats.config.FeatureToggle;
@@ -13,6 +14,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,11 +29,13 @@ import net.minecraft.world.level.ItemLike;
 
 public class CopycatsImpl implements ModInitializer {
     public void onInitialize() {
+        CopycatsDebug.reloadIfNeeded();
         Copycats.init();
         CopycatLoadedLightRefresh.register();
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
             CopycatsDevGalleryCommand.register();
         }
+        ServerTickEvents.END_SERVER_TICK.register(server -> CopycatsDebug.reloadIfNeeded());
         this.registerCreativeTabs();
         ServerLifecycleEvents.SERVER_STARTING.register(this::serverStarting);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> LogicalSidedProvider.setServer(null));

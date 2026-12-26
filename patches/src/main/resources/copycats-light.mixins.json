@@ -20,6 +20,7 @@
     "foundation.copycat.CopycatSlidingDoorBlockEntityMixin",
     "foundation.copycat.CopycatByteBlockMixin",
     "foundation.copycat.CopycatBytePanelBlockMixin",
+    "foundation.copycat.CopycatPaneBlockMixin",
     "foundation.copycat.CopycatMaterialStoreMixin",
     "foundation.copycat.MaterialItemStorageMixin",
     "foundation.copycat.MultiStateCopycatBlockEntityMixin"

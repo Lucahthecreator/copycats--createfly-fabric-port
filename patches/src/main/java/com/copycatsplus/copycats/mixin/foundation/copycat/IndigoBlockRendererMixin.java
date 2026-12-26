@@ -1,5 +1,7 @@
 package com.copycatsplus.copycats.mixin.foundation.copycat;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.copycatsplus.copycats.compat.debug.CopycatsDebug;
 import com.copycatsplus.copycats.compat.render.CopycatFaceHiding;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -10,8 +12,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Optional;
 
@@ -27,20 +27,24 @@ public class IndigoBlockRendererMixin {
     @Shadow
     private BlockState blockState;
 
-    @Inject(method = "shouldCullFace", at = @At("HEAD"), cancellable = true, require = 0)
-    private void copycats$shouldCullFace(Direction face, CallbackInfoReturnable<Boolean> cir) {
-        if (face == null || level == null || pos == null || blockState == null) {
-            return;
-        }
-
+    @WrapOperation(
+            method = "shouldCullFace",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/block/Block;shouldRenderFace(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z",
+                    remap = true
+            ),
+            require = 0
+    )
+    private boolean copycats$shouldRenderFace(BlockState state, BlockState neighbor, Direction face, Operation<Boolean> original) {
         Optional<Boolean> override = CopycatFaceHiding.getRenderOverride(level, pos, blockState, face);
         if (override.isEmpty()) {
-            return;
+            return original.call(state, neighbor, face);
         }
 
         CopycatsDebug.log("render", () -> "indigo shouldCullFace pos=" + pos
                 + " state=" + blockState + " face=" + face
                 + " overrideShouldRender=" + override);
-        override.ifPresent(shouldRender -> cir.setReturnValue(!shouldRender));
+        return override.get();
     }
 }
