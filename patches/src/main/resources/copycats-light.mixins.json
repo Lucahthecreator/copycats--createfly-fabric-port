@@ -16,6 +16,7 @@
     "foundation.copycat.LegacyMultiMaterialMixin",
     "foundation.copycat.CopycatPreassembledPlacementMixin",
     "foundation.copycat.CopycatCogWheelMaterialMixin",
+    "foundation.copycat.CogWheelBlockItemMixin",
     "foundation.copycat.CopycatSlidingDoorBlockMixin",
     "foundation.copycat.CopycatSlidingDoorBlockEntityMixin",
     "foundation.copycat.CopycatByteBlockMixin",

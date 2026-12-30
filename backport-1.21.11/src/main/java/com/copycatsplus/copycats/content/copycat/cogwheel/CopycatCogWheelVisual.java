@@ -8,6 +8,7 @@ import com.zurrtum.create.client.content.kinetics.base.RotatingInstance;
 import com.zurrtum.create.client.flywheel.api.instance.Instance;
 import com.zurrtum.create.client.flywheel.api.model.Model;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
+import com.zurrtum.create.client.flywheel.lib.model.ModelUtil;
 import com.zurrtum.create.client.flywheel.lib.model.baked.BakedModelBuilder;
 import com.zurrtum.create.client.foundation.render.AllInstanceTypes;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -81,6 +83,8 @@ public class CopycatCogWheelVisual extends KineticBlockEntityVisual<CopycatCogWh
                 blockEntity.getBlockPos(), () -> new BakedModelBuilder(fixedModel)
                         .level((BlockAndTintGetter) level)
                         .pos(blockEntity.getBlockPos())
+                        .materialFunc((layer, shaded, ao) -> ModelUtil.getMaterial(
+                                layer == ChunkSectionLayer.SOLID ? ChunkSectionLayer.CUTOUT : layer, shaded, ao))
                         .build());
     }
 

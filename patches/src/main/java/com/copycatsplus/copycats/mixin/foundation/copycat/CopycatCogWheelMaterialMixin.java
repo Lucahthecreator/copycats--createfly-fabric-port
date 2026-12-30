@@ -5,6 +5,7 @@ import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopyca
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlockEntity;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import com.copycatsplus.copycats.utility.CopycatInventoryCompat;
+import com.zurrtum.create.AllBlocks;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,6 +25,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Allows either of the two cogwheel slots to be replaced without creating or aliasing a third slot. */
 @Mixin(CopycatCogWheelBlock.class)
 public abstract class CopycatCogWheelMaterialMixin {
+    @Inject(method = "getAcceptedBlockState", at = @At("HEAD"), cancellable = true)
+    private void copycats$acceptShaft(String property, Level level, BlockPos pos, ItemStack item, Direction face,
+                                      CallbackInfoReturnable<BlockState> cir) {
+        IMultiStateCopycatBlockEntity blockEntity = ((IMultiStateCopycatBlock) this).getCopycatBlockEntity(level, pos);
+        if (blockEntity != null && property.equals("shaft") && item.is(AllBlocks.SHAFT.asItem())
+                && !blockEntity.getMaterialItemStorage().hasCustomMaterial(property)) {
+            cir.setReturnValue(AllBlocks.SHAFT.defaultBlockState());
+        }
+    }
+
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
     private void copycats$replaceSelectedMaterial(ItemStack heldStack, BlockState state, Level level,
                                                   BlockPos pos, Player player, InteractionHand hand,
