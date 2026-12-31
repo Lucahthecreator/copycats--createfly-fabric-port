@@ -33,6 +33,7 @@
 package com.copycatsplus.copycats.foundation.copycat.model;
 
 import com.copycatsplus.copycats.CopycatsClient;
+import com.copycatsplus.copycats.compat.render.CopycatAnimatedBuffers;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlockEntity;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelVisuals;
 import com.copycatsplus.copycats.foundation.copycat.ICopycatBlockEntity;
@@ -45,6 +46,7 @@ import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntit
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.simpleRelays.BracketedKineticBlockEntity;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -52,7 +54,6 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -94,23 +95,30 @@ implements BlockEntityRenderer<BracketedKineticBlockEntity, CopycatKineticRender
         if (copycatModel == null) {
             return;
         }
-        Map<BlockState, List<BlockModelPart>> partsByMaterial = copycatModel.getAnimationPartsByMaterial((BlockAndTintGetter)level, blockEntity.getBlockPos(), state, RandomSource.create((long)42L), copycat);
-        if (partsByMaterial.isEmpty()) {
+        BlockPos pos = blockEntity.getBlockPos();
+        Map<BlockState, SuperByteBuffer> buffers = CopycatAnimatedBuffers.get(level, pos, state, copycat, "kinetic", () -> {
+            Map<BlockState, SuperByteBuffer> built = new HashMap<>();
+            copycatModel.getAnimationPartsByMaterial((BlockAndTintGetter)level, pos, state, RandomSource.create((long)42L), copycat).forEach((material, parts) ->
+                    built.put(material, CopycatsClient.withAnimatedTint(material, level, pos,
+                            () -> SuperBufferFactory.getInstance().createForBlock(parts, state, new PoseStack()))));
+            return built;
+        });
+        if (buffers.isEmpty()) {
             return;
         }
         Direction.Axis axis = KineticBlockEntityRenderer.getRotationAxisOf((KineticBlockEntity)blockEntity);
-        partsByMaterial.forEach((material, parts) -> {
-            SuperByteBuffer buffer = CopycatsClient.withAnimatedTint(material, level, blockEntity.getBlockPos(),
-                    () -> SuperBufferFactory.getInstance().createForBlock(parts, state, new PoseStack()));
-            buffer.rotateCentered(KineticBlockEntityRenderer.getAngleForBe(blockEntity, blockEntity.getBlockPos(), axis), axis.getPositive());
-            buffer.light(renderState.lightCoords);
-            renderState.models.add(new ModelRender(buffer, ItemBlockRenderTypes.getMovingBlockRenderType(material)));
-        });
+        float angle = KineticBlockEntityRenderer.getAngleForBe(blockEntity, pos, axis);
+        buffers.forEach((material, buffer) -> renderState.models.add(new ModelRender(buffer, angle, axis.getPositive(),
+                renderState.lightCoords, ItemBlockRenderTypes.getMovingBlockRenderType(material))));
     }
 
     public void submit(RenderState renderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         renderState.models.forEach(model -> submitNodeCollector.submitCustomGeometry(poseStack, model.layer,
-                model.buffer::renderInto));
+                (pose, consumer) -> {
+                    model.buffer.rotateCentered(model.angle, model.direction);
+                    model.buffer.light(model.light);
+                    model.buffer.renderInto(pose, consumer);
+                }));
     }
 
     public static class RenderState
@@ -118,5 +126,5 @@ implements BlockEntityRenderer<BracketedKineticBlockEntity, CopycatKineticRender
         final List<ModelRender> models = new ArrayList<>();
     }
 
-    private record ModelRender(SuperByteBuffer buffer, RenderType layer) {}
+    private record ModelRender(SuperByteBuffer buffer, float angle, Direction direction, int light, RenderType layer) {}
 }

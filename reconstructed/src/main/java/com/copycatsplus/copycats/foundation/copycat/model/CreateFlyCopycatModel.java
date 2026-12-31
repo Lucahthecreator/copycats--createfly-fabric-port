@@ -56,6 +56,7 @@ import com.copycatsplus.copycats.mixin.foundation.copycat.TextureAtlasAccessor;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.model.BakedModelHelper;
+import com.zurrtum.create.client.infrastructure.model.BracketedKineticBlockModel;
 import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
 import com.zurrtum.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 import com.zurrtum.create.content.fluids.FluidTransportBehaviour;
@@ -265,9 +266,6 @@ extends WrapperBlockStateModel {
         if (copycat instanceof IMultiStateCopycatBlockEntity) {
             IMultiStateCopycatBlockEntity multiState = (IMultiStateCopycatBlockEntity)copycat;
             multiState.getMaterialItemStorage().getMaterialMap().forEach((key, material) -> materials.put((String)key, CreateFlyCopycatModel.normalizeMaterial(material)));
-            if (state.getBlock() instanceof CopycatCogWheelBlock) {
-                materials.put("material", (BlockState)materials.get(CopycatCogWheelBlock.Part.SHAFT.getSerializedName()));
-            }
         } else {
             materials.put("material", CreateFlyCopycatModel.resolveMaterialForRender(world, pos, copycat.getMaterial()));
         }
@@ -295,7 +293,8 @@ extends WrapperBlockStateModel {
             BlockAndTintGetter materialWorld = CreateFlyCopycatModel.createMaterialWorld(world, pos, state, entry, copycat);
             boolean continuityEmitted = collectContinuityMaterialParts(materialModel, materialWorld, pos, material2, random, materialParts);
             BlockStateModel unwrappedMaterialModel = unwrapContinuityModel(materialModel);
-            if (!continuityEmitted && unwrappedMaterialModel instanceof WrapperBlockStateModel wrapper) {
+            if (!continuityEmitted && unwrappedMaterialModel instanceof WrapperBlockStateModel wrapper
+                    && !(wrapper instanceof BracketedKineticBlockModel)) {
                 CopycatsDebug.log("filter", () -> "material wrapper property=" + entry.key()
                         + " material=" + material2 + " modelClass=" + wrapper.getClass().getName());
                 wrapper.addPartsWithInfo(materialWorld, pos, material2, random, materialParts);
@@ -496,7 +495,7 @@ extends WrapperBlockStateModel {
             return;
         }
         BlockStateModel materialModel = unwrapContinuityModel(requestedModel);
-        if (materialModel instanceof WrapperBlockStateModel wrapper) {
+        if (materialModel instanceof WrapperBlockStateModel wrapper && !(wrapper instanceof BracketedKineticBlockModel)) {
             wrapper.addPartsWithInfo(world, pos, material, random, output);
         } else if (materialModel != null) {
             materialModel.collectParts(random, output);
@@ -563,7 +562,7 @@ extends WrapperBlockStateModel {
         return true;
     }
 
-    private static boolean hasContinuityWrapper(BlockStateModel model) {
+    public static boolean hasContinuityWrapper(BlockStateModel model) {
         BlockStateModel current = model;
         for (int depth = 0; current != null && depth < 8; depth++) {
             if (current.getClass().getName().equals("me.pepperbell.continuity.client.model.CtmBlockStateModel")) {
@@ -763,7 +762,7 @@ extends WrapperBlockStateModel {
         return material;
     }
 
-    private static boolean hasGrassMaterial(BlockAndTintGetter world, BlockPos pos) {
+    public static boolean hasGrassMaterial(BlockAndTintGetter world, BlockPos pos) {
         if (world.getBlockState(pos).is(Blocks.GRASS_BLOCK)) {
             return true;
         }

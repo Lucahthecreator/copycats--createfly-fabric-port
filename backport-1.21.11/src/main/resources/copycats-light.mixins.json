@@ -13,6 +13,7 @@
     "foundation.copycat.CopycatBlockMixin",
     "foundation.copycat.CopycatBlockEntityMixin",
     "foundation.copycat.CopycatCogWheelMaterialMixin",
+    "foundation.copycat.CogWheelBlockItemMixin",
     "foundation.copycat.CopycatSlidingDoorBlockMixin",
     "foundation.copycat.CopycatSlidingDoorBlockEntityMixin"
   ],

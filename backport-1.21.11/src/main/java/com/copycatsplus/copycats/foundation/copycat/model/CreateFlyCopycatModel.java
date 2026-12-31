@@ -56,6 +56,7 @@ import com.copycatsplus.copycats.mixin.foundation.copycat.ColorLightTintedBakedM
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.model.BakedModelHelper;
+import com.zurrtum.create.client.infrastructure.model.BracketedKineticBlockModel;
 import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
 import com.zurrtum.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 import com.zurrtum.create.content.fluids.FluidTransportBehaviour;
@@ -291,9 +292,6 @@ extends WrapperBlockStateModel {
         if (copycat instanceof IMultiStateCopycatBlockEntity) {
             IMultiStateCopycatBlockEntity multiState = (IMultiStateCopycatBlockEntity)copycat;
             multiState.getMaterialItemStorage().getMaterialMap().forEach((key, material) -> materials.put((String)key, CreateFlyCopycatModel.normalizeMaterial(material)));
-            if (state.getBlock() instanceof CopycatCogWheelBlock) {
-                materials.put("material", (BlockState)materials.get(CopycatCogWheelBlock.Part.SHAFT.getSerializedName()));
-            }
         } else {
             materials.put("material", CreateFlyCopycatModel.resolveMaterialForRender(world, pos, copycat.getMaterial()));
         }
@@ -319,7 +317,7 @@ extends WrapperBlockStateModel {
             BlockStateModel materialModel = entry.model() == null ? this.modelManager.getBlockModelShaper().getBlockModel(material2) : entry.model().getModel(state, material2);
             ArrayList<BlockModelPart> materialParts = new ArrayList<>();
             materialModel = unwrapContinuityModel(materialModel);
-            if (materialModel instanceof WrapperBlockStateModel) {
+            if (materialModel instanceof WrapperBlockStateModel && !(materialModel instanceof BracketedKineticBlockModel)) {
                 WrapperBlockStateModel wrapper = (WrapperBlockStateModel)materialModel;
                 CopycatsDebug.log("filter", () -> "material wrapper property=" + entry.key()
                         + " material=" + material2 + " modelClass=" + wrapper.getClass().getName());
@@ -518,7 +516,7 @@ extends WrapperBlockStateModel {
                                       BlockState material, RandomSource random,
                                       List<BlockModelPart> output) {
         BlockStateModel materialModel = unwrapContinuityModel(requestedModel);
-        if (materialModel instanceof WrapperBlockStateModel wrapper) {
+        if (materialModel instanceof WrapperBlockStateModel wrapper && !(wrapper instanceof BracketedKineticBlockModel)) {
             wrapper.addPartsWithInfo(world, pos, material, random, output);
         } else if (materialModel != null) {
             materialModel.collectParts(random, output);
@@ -676,7 +674,7 @@ extends WrapperBlockStateModel {
         return material;
     }
 
-    private static boolean hasGrassMaterial(BlockAndTintGetter world, BlockPos pos) {
+    public static boolean hasGrassMaterial(BlockAndTintGetter world, BlockPos pos) {
         if (world.getBlockState(pos).is(Blocks.GRASS_BLOCK)) {
             return true;
         }
